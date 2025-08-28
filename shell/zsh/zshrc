@@ -10,16 +10,16 @@ SAVEHIST=1000
 
 STUFF=/home/jake/personal_stuff
 
-source $STUFF/shell/environment
-source $STUFF/shell/functions
-source $STUFF/shell/aliases
+source $STUFF/shell/glob/environment
+source $STUFF/shell/glob/functions
+source $STUFF/shell/glob/aliases
 
-source $STUFF/zsh/bindkeys.zsh
-source $STUFF/zsh/completion.zsh
-source $STUFF/zsh/setopt.zsh
-source $STUFF/zsh/zsh_hooks.zsh
-source $STUFF/zsh/history-substring-search.zsh
-source $STUFF/zsh/prompt.zsh
+source $STUFF/shell/zsh/bindkeys.zsh
+source $STUFF/shell/zsh/completion.zsh
+source $STUFF/shell/zsh/setopt.zsh
+source $STUFF/shell/zsh/zsh_hooks.zsh
+source $STUFF/shell/zsh/history-substring-search.zsh
+source $STUFF/shell/zsh/prompt.zsh
 source /home/jake/.zsh/plugins/repos/zsh-users/zsh-syntax-highlighting-master/zsh-syntax-highlighting.zsh
 
 # }}}

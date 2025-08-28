@@ -189,9 +189,6 @@ map <leader>l :set list!<CR>
 nmap <silent> <leader>cd :lcd %:h<CR>
 nmap <silent> <leader>md :!mkdir -p %:p:h<CR>
 
-" Turn one line into title caps, make every first letter of a word uppercase:
-nmap <silent> <leader>t :s-\\v<(.)(\\w*)-\\u\\1\\L\\2-g<CR>:nohls<CR>
-
 " Turn off that stupid highlight search
 nmap <silent> <leader>n :nohls<CR>
 
@@ -227,6 +224,8 @@ noremap <silent> <leader>mj <C-W>J
 " Maps to make handling buffer a bit easier
 noremap <silent> <C-n> :bn<CR>
 noremap <silent> <C-p> :bp<CR>
+" Close buffer but leave window open to the next buffer on list
+noremap <silent> <leader>wk :bn<CR>:bd #<CR>
 
 " Edit the vimrc file
 nmap <silent> <leader>ev :e $MYVIMRC<CR>
@@ -234,12 +233,11 @@ nmap <silent> <leader>evg :e $STUFF/vim/vimrc/glob.vim<CR>
 nmap <silent> <leader>evp :e $STUFF/vim/vimrc/plugins.vim<CR>
 nmap <silent> <leader>sv :so $MYVIMRC<CR>
 
-" Make horizontal scrolling easier
-nmap <silent> <C-o> 10zl
-nmap <silent> <C-i> 10zh
-
 " Add a GUID to the current line
 imap <C-J>d <C-r>=substitute(system("uuidgen"), '.$', '', 'g')<CR>
+
+" Turn one line into title caps, make every first letter of a word uppercase:
+nmap <silent> <leader>t :s-\\v<(.)(\\w*)-\\u\\1\\L\\2-g<CR>:nohls<CR>
 
 " Search the current file for what's currently in the search register and display matches
 nmap <silent> <leader>gs :vimgrep /<C-r>// %<CR>:ccl<CR>:cwin<CR><C-W>J:nohls<CR>
@@ -287,7 +285,7 @@ nmap <leader><tab> :b#<CR>
 " Alright... let's try this out
 imap jj <esc>
 
-"Substitude word under cursor (%s///g)
+" Substitude word under cursor (%s///g) rename
 nnoremap <leader>su :%s/\\(<C-r><C-w>\\)//g<Left><Left>
 
 " Clear the text using a motion / text object and then move the character to the
@@ -321,6 +319,10 @@ endif
 
 if !exists('g:bufferJumpList')
     let g:bufferJumpList = {}
+endif
+
+if !executable('ctags')
+  let g:gutentags_dont_load = 1
 endif
 
 function! MarkBufferInJumpList(bufstr, letter)
@@ -512,28 +514,32 @@ command! FreemindToList call FreemindToListF()
 
 " Section: Auto commands {{{
 
-au BufRead,BufNewFile *.rst,*.md,*.mail,*.unibo,*.tex setl spell spelllang=en_us,it autoindent
-au BufNewFile,BufReadPost *.md setl filetype=markdown
-au BufNewFile,BufReadPost *.ts setl filetype=typescript
+"" TODO: clean up!
+" and handle the following map only for text files no programming languages
+au BufNewFile,BufReadPost *.fool setl syntax=fool
+au BufNewFile,BufReadPost *.g,*.g3,*.g4 setl makeprg=java\ -jar\ /opt/antlr/antlr-3.5.2-complete.jar\ -o\ src/it/unibo/lpemc/implementation/\ %
+au BufNewFile,BufReadPost *.js,*.jsx setl foldmethod=indent
 au BufNewFile,BufReadPost *.kt setl filetype=scala
-au BufNewFile,BufReadPost *.rs setl filetype=rust hidden
-au BufNewFile,BufReadPost *.tex setl filetype=tex
+au BufNewFile,BufReadPost *.md setl filetype=markdown
 au BufNewFile,BufReadPost *.pt setl filetype=lisp
-au BufNewFile,BufReadPost *.xtext setl filetype=antlr foldmethod=marker
-au BufNewFile,BufReadPost *.xtend setl filetype=java
+au BufNewFile,BufReadPost *.pu,*.plantuml,*.plant,*.puml setl makeprg=java\ -jar\ ~/misc/plantuml.jar\ -tpng\ -o\ /tmp/\ %
 au BufNewFile,BufReadPost *.qa setl filetype=prolog
-au BufRead,BufNewFile *.pu,*.plantuml,*.plant,*.puml setl makeprg=java\ -jar\ ~/misc/plantuml.jar\ -tpng\ -o\ /tmp/\ %
-au BufRead,BufNewFile *.g,*.g3,*.g4 setl makeprg=java\ -jar\ /opt/antlr/antlr-3.5.2-complete.jar\ -o\ src/it/unibo/lpemc/implementation/\ %
-au BufRead,BufNewFile *.fool setl syntax=fool
-"ANTLR  mkdir\ -p\ out&&java\ -jar\ /opt/antlr/antlr-4.4-complete.jar\ -o\ out\ % \ &&javac\ out/%<*.java
+au BufNewFile,BufReadPost *.rs setl filetype=rust hidden
+au BufNewFile,BufReadPost *.rst,*.md,*.mail,*.unibo,*.tex setl spell spelllang=en_us,it autoindent
+au BufNewFile,BufReadPost *.tex setl filetype=tex
+au BufNewFile,BufReadPost *.ts setl filetype=typescript
+au BufNewFile,BufReadPost *.xtend setl filetype=java
+au BufNewFile,BufReadPost *.xtext setl filetype=antlr foldmethod=marker
 au BufEnter *.nse setl filetype=lua tabstop=2 shiftwidth=2
+
 " trick to use fdm syntax+manual ( ty alem0lars )
 au BufReadPre * setl foldmethod=syntax
 au FileType vim setl foldmethod=marker
 au FileType lua setl foldmethod=marker
 " do not handle all filetypes
-" au BufWinEnter * if &fdm == 'syntax' | setl foldmethod=marker | endif
+"au BufWinEnter * if &fdm == 'syntax' | setl foldmethod=marker | endif
 au FileType haskell let b:ghc_staticoptions = '-Wall'
+
 augroup Python
     au!
     au BufRead,BufEnter,BufNewFile *.py setl textwidth=79  " lines longer than 79 columns will be broken

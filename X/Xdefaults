@@ -49,6 +49,7 @@ rofi.yoffset: 0
 *font        : xft:Monospace:pixelsize=18
 *boldFont    : xft:Monospace:bold:pixelsize=18
 
+
 ![color and % when lost focus] --------------------------------------------- {{{
 *fadeColor   : #2B2B2B
 *fading      : 15
@@ -108,7 +109,7 @@ urxvt.keysym.M-Down        : perl:font-size:decrease
 urxvt.keysym.M-S-Up        : perl:font-size:incglobal
 urxvt.keysym.M-S-Down      : perl:font-size:decglobal
 urxvt.keysym.M-0           : perl:font-size:reset
-urxvt.perl-ext-common      : default,clipboard,matcher,keyboard-select,url-select,word-translator,font-size
+urxvt.perl-ext-common      : default,clipboard,matcher,keyboard-select,url-select,word-translator,font-size,selection-to-clipboard
 urxvt.url-select.autocopy  : false
 urxvt.url-select.button    : 1
 urxvt.url-select.launcher  : /usr/bin/firefox

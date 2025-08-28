@@ -1,93 +1,3 @@
-" Section: vim-plug {{{
-
-call plug#begin()
-
-" Theme
-Plug 'bling/vim-airline'
-Plug 'chriskempson/base16-vim'
-Plug 'crusoexia/vim-dracula'
-Plug 'mhartington/oceanic-next'
-Plug 'nanotech/jellybeans.vim'
-Plug 'altercation/vim-colors-solarized'
-Plug 'vim-airline/vim-airline-themes'
-
-" IDE
-" Plug 'prabirshrestha/vim-lsp'
-" Plug 'mattn/vim-lsp-settings'
-
-" Generic
-Plug 'junegunn/vim-easy-align'
-Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
-Plug 'junegunn/fzf.vim'
-Plug 'majutsushi/tagbar'
-Plug 'tpope/vim-fugitive'
-Plug 'tpope/vim-surround'
-Plug 'tpope/vim-unimpaired'
-Plug 'tpope/vim-git'
-Plug 'tpope/vim-abolish'
-Plug 'vim-scripts/VisIncr'
-Plug 'mileszs/ack.vim'
-Plug 'junegunn/vim-peekaboo'
-"Plug 'xolox/vim-easytags'
-Plug 'ludovicchabant/vim-gutentags'
-Plug 'vim-syntastic/syntastic'
-
-Plug 'neoclide/coc.nvim', {'branch': 'release'}
-"Plug 'yaegassy/coc-pylsp', {'do': 'yarn install --frozen-lockfile'}
-
-" Plug 'w0rp/ale'
-Plug 'rking/ag.vim'
-"Plug 'KabbAmine/zeavim.vim' " Offline Docs
-Plug 'SirVer/ultisnips'
-Plug 'honza/vim-snippets'
-
-" Languages
-Plug 'eagletmt/neco-ghc'
-Plug 'lukerandall/haskellmode-vim'
-Plug 'tpope/vim-markdown'
-Plug 'suan/vim-instant-markdown', {'for': 'markdown'}
-Plug 'xolox/vim-lua-ftplugin'
-Plug 'xolox/vim-misc' " dependence of vim-lua-ftplugin and easytags
-Plug 'Rykka/riv.vim'
-Plug 'mustache/vim-mustache-handlebars'
-Plug '2072/PHP-Indenting-for-VIm'
-Plug 'mattn/emmet-vim'
-Plug 'mzlogin/vim-smali'
-Plug 'masukomi/vim-markdown-folding'
-Plug 'Exafunction/codeium.vim'
-
-" install https://github.com/jszakmeister/markdown2ctags.git
-" into ~/.vim/plugged/tagbar-ext.vim/bin/markdown2ctags.py
-Plug 'tenfyzhong/tagbar-ext.vim'
-
-" Typescript
-Plug 'leafgarland/typescript-vim'
-Plug 'HerringtonDarkholme/yats.vim'
-
-" Testing
-Plug 'dhruvasagar/vim-table-mode'
-"Plug 'lervag/vimtex'
-"Plug 'vim-scripts/c.vim'
-
-" Personal
-Plug 'jak3/potion'
-
-call plug#end()
-
-" }}}
-
-" Section: Plugins {{{
-
-" Section: cvim {{{
-"let  g:C_UseTool_cmake    = 'yes'
-"let  g:C_UseTool_doxygen = 'yes'
-" }}}
-
-" Section: YouCompleteMe {{{
-" let g:ycm_server_use_vim_stdout = 1
-" let g:ycm_server_log_level = 'debug'
-" }}}
-
 " Section: UltiSnips {{{
 
 " Trigger configuration. Do not use <tab> if you use completion plugins
@@ -175,13 +85,29 @@ let g:tagbar_type_haskell = {
         \ 'type'   : 't'
     \ }
     \ }
-" }}}
-
-" Section: haskell-mode {{{
-au BufEnter *.hs compiler ghc
-au FileType haskell let b:ghc_staticoptions = '-Wall'
-let g:ghc="/usr/bin/ghc"
-let g:haddock_browser="/usr/bin/firefox"
+let g:tagbar_type_javascript = {
+    \ 'ctagsbin' : 'ctags',
+    \ 'ctagsargs' : '--languages=JavaScript --fields=+l',
+    \ 'kinds' : [
+        \ 'f:functions',
+        \ 'v:variables',
+        \ 'c:classes',
+        \ 'm:methods',
+        \ 'p:properties'
+    \ ],
+    \ 'sro' : '.',
+    \ 'kind2scope' : {
+        \ 'c' : 'class',
+        \ 'f' : 'function',
+        \ 'm' : 'method'
+    \ },
+    \ 'scope2kind' : {
+        \ 'class' : 'c',
+        \ 'function' : 'f',
+        \ 'method' : 'm'
+    \ }
+    \ }
+let g:tagbar_type_javascriptreact = g:tagbar_type_javascript
 " }}}
 
 " Section: syntastic {{{
@@ -207,29 +133,6 @@ let g:table_mode_header_fillchar="="
 if executable('rg')
   let g:ackprg = 'rg --vimgrep'
 endif
-" }}}
-
-" Section: vim-javascript {{{
-"let g:javascript_enable_domhtmlcss = 1
-" }}}
-
-" Section: vim-jsx {{{
-let g:jsx_ext_required = 0
-" }}}
-
-" Section: rust.vim {{{
-let g:rustfmt_autosave = 1
-" }}}
-
-" Section: racer-vim {{{
-let g:racer_cmd = "/home/jack/.cargo/bin/racer"
-let $RUST_SRC_PATH="/usr/local/src/rust/src/"
-" }}}
-
-" Section: neco-ghc {{{
-" Disable haskell-vim omnifunc
-let g:haskellmode_completion_ghc = 0
-autocmd FileType haskell setlocal omnifunc=necoghc#omnifunc
 " }}}
 
 " Section: fzf {{{
@@ -348,6 +251,53 @@ nnoremap <leader>ag :<C-u>Ag<space>
 " }}}
 
 " Section: coc {{{
+" GoTo code navigation.
+nmap <silent> gd <Plug>(coc-definition)
+nmap <silent> gy <Plug>(coc-type-definition)
+nmap <silent> gi <Plug>(coc-implementation)
+nmap <silent> gr <Plug>(coc-references)
+
+" Use `[g` and `]g` to navigate diagnostics
+" Use `:CocDiagnostics` to get all diagnostics of current buffer in location list
+nmap <silent> [g <Plug>(coc-diagnostic-prev)
+nmap <silent> ]g <Plug>(coc-diagnostic-next)
+
+" Use K to show documentation in preview window.
+nnoremap <silent> K :call ShowDocumentation()<CR>
+nnoremap <silent> K :call ShowDocumentation()<CR>
+
+function! ShowDocumentation()
+  if CocAction('hasProvider', 'hover')
+    call CocActionAsync('doHover')
+  else
+    call feedkeys('K', 'in')
+  endif
+endfunction
+
+" Code actions (include auto-import)
+nmap <leader>ac <Plug>(coc-codeaction)
+nmap <leader>qf <Plug>(coc-fix-current)
+
+" Symbol renaming.
+nmap <leader>rn <Plug>(coc-rename)
+
+" Run the Code Lens action on the current line.
+nmap <leader>cl  <Plug>(coc-codelens-action)
+
+" Formatting selected code.
+xmap <leader>cx <Plug>(coc-format-selected)
+nmap <leader>cx <Plug>(coc-format-selected)
+
+augroup LateMapping
+  autocmd!
+  autocmd User CocNvimInit nmap <leader>th :CocCommand document.toggleInlayHint<CR>
+augroup END
+
+" Highlight the symbol and its references when holding the cursor.
+autocmd CursorHold * silent call CocActionAsync('highlight')
+autocmd CursorHoldI * silent call CocActionAsync('showSignatureHelp')
+autocmd FileType python let b:coc_root_patterns = ['.git', '.env', 'venv', '.venv', 'setup.cfg', 'setup.py', 'pyproject.toml', 'pyrightconfig.json']
+
 " Some servers have issues with backup files, see #649.
 set nobackup
 set nowritebackup
@@ -366,14 +316,25 @@ set signcolumn=yes
 inoremap <silent><expr> <TAB>
       \ coc#pum#visible() ? coc#pum#next(1):
       \ CheckBackspace() ? "<tab>" :
+      \ CheckBackspace() ? "\<Tab>" :
       \ coc#refresh()
-
 inoremap <expr><S-TAB> coc#pum#visible() ? coc#pum#prev(1) : "\<C-h>"
 
 function! CheckBackspace() abort
   let col = col('.') - 1
   return !col || getline('.')[col - 1]  =~# '\s'
 endfunction
+
+" Actualize completion using <CR>
+" Make <CR> to accept selected completion item or notify coc.nvim to format
+function! CocCR() abort
+  if coc#pum#visible()
+    return coc#pum#confirm()
+  endif
+  return "\<C-g>u\<CR>\<c-r>=coc#on_enter()\<CR>"
+endfunction
+
+inoremap <silent><expr> <CR> CocCR()
 
 " Use <c-space> to trigger completion.
 if has('nvim')
@@ -382,38 +343,6 @@ else
   inoremap <silent><expr> <c-@> coc#refresh()
 endif
 
-" Use `[g` and `]g` to navigate diagnostics
-" Use `:CocDiagnostics` to get all diagnostics of current buffer in location list.
-nmap <silent> [g <Plug>(coc-diagnostic-prev)
-nmap <silent> ]g <Plug>(coc-diagnostic-next)
-
-" GoTo code navigation.
-nmap <silent> gd <Plug>(coc-definition)
-nmap <silent> gy <Plug>(coc-type-definition)
-nmap <silent> gi <Plug>(coc-implementation)
-nmap <silent> gr <Plug>(coc-references)
-
-" Use K to show documentation in preview window.
-nnoremap <silent> K :call ShowDocumentation()<CR>
-
-function! ShowDocumentation()
-  if CocAction('hasProvider', 'hover')
-    call CocActionAsync('doHover')
-  else
-    call feedkeys('K', 'in')
-  endif
-endfunction
-
-" Highlight the symbol and its references when holding the cursor.
-autocmd CursorHold * silent call CocActionAsync('highlight')
-
-" Symbol renaming.
-nmap <leader>rn <Plug>(coc-rename)
-
-" Formatting selected code.
-xmap <leader>fx <Plug>(coc-format-selected)
-nmap <leader>fx <Plug>(coc-format-selected)
-
 augroup mygroup
   autocmd!
   " Setup formatexpr specified filetype(s).
@@ -421,12 +350,6 @@ augroup mygroup
   " Update signature help on jump placeholder.
   autocmd User CocJumpPlaceholder call CocActionAsync('showSignatureHelp')
 augroup end
-
-" Apply AutoFix to problem on the current line.
-nmap <leader>qf  <Plug>(coc-fix-current)
-
-" Run the Code Lens action on the current line.
-nmap <leader>cl  <Plug>(coc-codelens-action)
 
 " Map function and class text objects
 " NOTE: Requires 'textDocument.documentSymbol' support from the language server.
@@ -448,10 +371,10 @@ xmap <silent> <C-s> <Plug>(coc-range-select)
 command! -nargs=0 Format :call CocActionAsync('format')
 
 " Add `:Fold` command to fold current buffer.
-command! -nargs=? Fold :call     CocAction('fold', <f-args>)
+command! -nargs=? Fold :call CocAction('fold', <f-args>)
 
 " Add `:OR` command for organize imports of the current buffer.
-command! -nargs=0 OR   :call     CocActionAsync('runCommand', 'editor.action.organizeImport')
+command! -nargs=0 OR   :call CocActionAsync('runCommand', 'editor.action.organizeImport')
 
 " Mappings for CoCList
 " Show all diagnostics.
@@ -473,45 +396,32 @@ nnoremap <silent><nowait> <space>p  :<C-u>CocListResume<CR>
 " }}}
 
 " Section: ALE {{{
-nmap <silent> <leader>ta :ALEToggle<CR>
-let g:ale_lint_on_save = 1
-let g:ale_lint_on_enter = 1
-let g:ale_lint_on_filetype_changed = 1
-let g:ale_open_list = 1
-let g:ale_lint_on_text_changed = "never"
-
-let g:ale_max_buffer_history_size = 32
-let g:ale_maximum_file_size = 67108864 " 64 MiB
-
-let g:ale_fix_on_save=1
-
-let g:ale_fixers = {
-\   'typescript': ['tslint', 'prettier', 'eslint'],
-\   'json': ['prettier'],
-\}
-
-let g:ale_pattern_options = {'[.min.js|.java]$': {'ale_enabled': 0}}
+"nmap <silent> <leader>ta :ALEToggle<CR>
+"let g:ale_lint_on_save = 1
+"let g:ale_lint_on_enter = 1
+"let g:ale_lint_on_filetype_changed = 1
+"let g:ale_open_list = 1
+"let g:ale_lint_on_text_changed = "never"
+"
+"let g:ale_max_buffer_history_size = 32
+"let g:ale_maximum_file_size = 67108864 " 64 MiB
+"
+"let g:ale_linters = {
+"\   'python': ['pylint', 'flake8', 'mypy'],
+"\}
+"
+"let g:ale_fix_on_save=1
+"let g:ale_fixers = {
+"\   'typescript': ['tslint', 'prettier', 'eslint'],
+"\   'json': ['prettier'],
+"\   'python': ['black', 'isort'],
+"\}
+"
+"let g:ale_pattern_options = {'[.min.js|.java]$': {'ale_enabled': 0}}
+"
+"let g:ale_python_pylint_executable = './venv/bin/pylint'
+"let g:ale_python_flake8_executable = './venv/bin/flake8'
+"let g:ale_python_black_executable = './venv/bin/black'
+"let g:ale_python_mypy_executable = './venv/bin/mypy'
+"
 " }}}
-
-" Section: lsp {{{
-let g:lsp_diagnostics_enabled = 0         " disable diagnostics support
-" }}}
-
-" Section: lsp-settings {{{
-let g:lsp_settings = {
-\   'pyls-all': {
-\     'workspace_config': {
-\       'pyls': {
-\         'configurationSources': ['flake8']
-\       }
-\     }
-\   },
-\}
-" }}}
-" Section: codeium {{{
-let g:codeium_disable_bindings = 0
-" }}}
-
-" }}}
-
-

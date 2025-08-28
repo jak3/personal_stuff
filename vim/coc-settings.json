@@ -1,4 +1,9 @@
 {
+  "codeAction.disableTimeout": true,
+  "pyright.organizeimports.provider": "pyright",
+  "inlayHint.enable": false,
+  "suggest.autoTrigger": "always",
+  "suggest.enableCommitCharacters": true,
   "suggest.enablePreselect": false,
   "suggest.noselect": true
 }

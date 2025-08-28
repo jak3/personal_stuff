@@ -65,7 +65,7 @@ local function run_once(cmd_arr)
     end
 end
 
-run_once({ "urxvtc -e /bin/zsh -c tmux", "firefox", "copyq", "megasync", "start-pulseaudio-x11" })
+run_once({ "/opt/kitty/bin/kitty /bin/zsh -c tmux", "firefox", "copyq", "megasync", "start-pulseaudio-x11" })
 
 -- }}}
 
@@ -74,8 +74,8 @@ run_once({ "urxvtc -e /bin/zsh -c tmux", "firefox", "copyq", "megasync", "start-
 local modkey = "Mod4"
 local altkey = "Mod1"
 
-local terminal_only = "urxvtc"
-local terminal_sh_cmd = "urxvtc -e /bin/zsh -c 'tmux -2'"
+local terminal_only = "/opt/kitty/bin/kitty"
+local terminal_sh_cmd = "/opt/kitty/bin/kitty /bin/zsh -c 'tmux -2'"
 awful.util.terminal = terminal_only
 
 local browser = "firefox"
