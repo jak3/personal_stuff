@@ -65,7 +65,7 @@ local function run_once(cmd_arr)
     end
 end
 
-run_once({ "/opt/kitty/bin/kitty /bin/zsh -c tmux", "firefox", "copyq", "megasync", "start-pulseaudio-x11" })
+run_once({ "/usr/bin/pipewire", "/usr/bin/pipewire-pulse", "/usr/bin/wireplumber", "/opt/kitty/bin/kitty /bin/zsh -c tmux", "firefox", "copyq", "megasync" })
 
 -- }}}
 
@@ -80,24 +80,34 @@ awful.util.terminal = terminal_only
 
 local browser = "firefox"
 
-local editor = os.getenv("EDITOR") or "nvim" or "vim" or "vi"
+-- Return the first command in `cmds` found on $PATH, or the last one as a
+-- last-resort guess if none of them are found.
+local function first_available(cmds)
+    for _, cmd in ipairs(cmds) do
+        local p = io.popen(string.format("command -v %s 2>/dev/null", cmd))
+        local found = p:read("*a") ~= ""
+        p:close()
+        if found then return cmd end
+    end
+    return cmds[#cmds]
+end
+
+local editor = os.getenv("EDITOR") or first_available({ "nvim", "vim", "vi" })
 local editor_cmd  = terminal_only .. " -e " .. editor
 
 awful.util.tagnames = {
-    "1:moin", "2:⚓", "3:☕", "4:π", "5:♪", "6:α", "7:ω", "8:☢", "9:ॐ"
+    "1:moin", "2:🏄", "3:☕", "4:π", "5:♪", "6:α", "7:ω", "8:🍃", "9:ॐ"
 }
 
-awful.layout.layouts = {
+awful.layout.append_default_layouts({
   awful.layout.suit.tile,
   awful.layout.suit.max,
-  awful.layout.suit.max,
   awful.layout.suit.fair,
-  awful.layout.suit.max,
   awful.layout.suit.corner.nw,
   awful.layout.suit.fair.horizontal,
   awful.layout.suit.floating,
   awful.layout.suit.max.fullscreen,
-}
+})
 
 awful.util.taglist_buttons = gears.table.join(
     awful.button({ }, 1, function(t) t:view_only() end),
@@ -362,18 +372,18 @@ globalkeys = gears.table.join(
 
   -- Run predefined programs.
   awful.key({ modkey, "Shift"   }, "l",
-            function() awful.util.spawn_with_shell(string.format("%s/personal_stuff/scripts/keyboard_swap_enit.sh",
+            function() awful.spawn.with_shell(string.format("%s/personal_stuff/scripts/keyboard_swap_enit.sh",
                                       os.getenv("HOME"))) end,
             {description = "swap keyboard layout", group = "launcher"}),
   awful.key({ modkey, "Shift"   }, "0",     function()
                                               klidx = klidx % #(klayout) + 1
-                                              awful.util.spawn_with_shell(string.format(
+                                              awful.spawn.with_shell(string.format(
                                                 "setxkbmap %s", klayout[klidx]
                                               ))
                                               pic = string.format("%s/.config/awesome/il-keyboard-layout.png",
                                                                   os.getenv("HOME"))
                                               if klidx == 2 then
-                                                awful.util.spawn_with_shell(string.format(
+                                                awful.spawn.with_shell(string.format(
                                                   "sxiv -g $(identify -format '%%wx%%h' %s) %s &", pic, pic))
                                               else
                                                 os.execute(string.format("pkill -f il-keyboard-layout"))
@@ -403,37 +413,25 @@ globalkeys = gears.table.join(
               end,
             {description = "reduce brightness and color", group = "XF86" }),
   awful.key({ }, "XF86Sleep", function ()
-                                     awful.util.spawn_with_shell("loginctl suspend")
+                                     awful.spawn.with_shell("loginctl suspend")
                               end,
             {description = "Suspend pc using loginctl", group = "XF86" }),
-  -- Manage audio settings. Da valutare se tenere tutte le sink sincronizzate
+  -- Manage audio settings (wpctl, nativo pipewire/wireplumber, agisce sul default sink)
   awful.key({ }, "XF86AudioRaiseVolume",  function ()
-                                    os.execute([[
-                                      for SINK in $(pacmd list-sinks | grep 'index:' | cut -b12-)
-                                      do
-                                          pactl set-sink-volume $SINK +5%
-                                      done]])
+                                    os.execute("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+")
                                     beautiful.volume.update()
                                   end,
-            {description = "Increase volume in all sinks", group = "XF86" }),
+            {description = "Increase volume", group = "XF86" }),
   awful.key({ }, "XF86AudioLowerVolume",   function ()
-                                    os.execute([[
-                                      for SINK in $(pacmd list-sinks | grep 'index:' | cut -b12-)
-                                      do
-                                          pactl set-sink-volume $SINK -5%
-                                      done]])
+                                    os.execute("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")
                                     beautiful.volume.update()
                                   end,
-            {description = "Decrease volume in all sinks", group = "XF86" }),
+            {description = "Decrease volume", group = "XF86" }),
   awful.key({ }, "XF86AudioMute", function ()
-                                    os.execute([[
-                                      for SINK in $(pacmd list-sinks | grep 'index:' | cut -b12-)
-                                      do
-                                          pactl set-sink-mute $SINK toggle
-                                      done]])
+                                    os.execute("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")
                                     beautiful.volume.update()
                                   end,
-            {description = "Mute all sinks", group = "XF86" }),
+            {description = "Mute volume", group = "XF86" }),
 
   -- Spotify
   awful.key({ }, "KP_Right",
@@ -483,7 +481,7 @@ globalkeys = gears.table.join(
             {description = "lua execute prompt", group = "awesome"})
 )
 
-clientkeys = awful.util.table.join(
+clientkeys = gears.table.join(
   -- Current window management.
   awful.key({ modkey, "Shift"   }, "f",
         function (c)
@@ -520,7 +518,7 @@ clientkeys = awful.util.table.join(
 -- Be careful: we use keycodes to make it works on any keyboard layout.
 -- This should map on the top row of your keyboard, usually 1 to 9.
 for i = 1, 9 do
-  globalkeys = awful.util.table.join(globalkeys,
+  globalkeys = gears.table.join(globalkeys,
     -- View tag only.
     awful.key({ modkey }, "#" .. i + 9, function ()
       local screen = mouse.screen

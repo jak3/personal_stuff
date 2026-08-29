@@ -11,7 +11,6 @@ sysmodmap=/etc/X11/xinit/.Xmodmap
 [ -f $userresources ] && xrdb -merge $userresources
 [ -f $usermodmap ] && xmodmap $usermodmap
 
-urxvtd -q -f -o
 setxkbmap -option ctrl:nocaps
 unclutter --timeout 3 -b
 syndaemon -dtR
