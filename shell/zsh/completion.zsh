@@ -9,7 +9,9 @@ bashcompinit
 if [ `whoami` != "root" ]
 then
 autoload -U compinit && compinit
-eval "$(register-python-argcomplete pipx)"
+if command -v register-python-argcomplete >/dev/null && command -v pipx >/dev/null; then
+  eval "$(register-python-argcomplete pipx)"
+fi
 fi
 
 # man zshcontrib

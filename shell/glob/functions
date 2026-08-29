@@ -20,7 +20,10 @@ cd_last_dir() {
 }
 
 cd_and_ls() {
-  cd $@
+  # `builtin cd`, not `cd`: this is aliased below (alias cd=cd_and_ls), and
+  # depending on zsh's alias-expansion timing a plain `cd` here can end up
+  # calling itself instead of the builtin, blowing FUNCNEST.
+  builtin cd $@
   if [[ $(ls -C | wc -l) -lt 180 ]] ; then
     ls --color=auto -hFtr
   else
