@@ -6,6 +6,13 @@
 " License       : GPLv3
 "-------------------------------------------------------------------------------
 
+" Self-locate this repo instead of relying on $STUFF being set by the shell
+" (e.g. `vim` run headless/non-interactively, as the install script does
+" for :PlugInstall, never sources zshrc/bashrc, so $STUFF would be unset).
+if empty($STUFF)
+  let $STUFF = fnamemodify(resolve(expand('<sfile>:p')), ':h')
+endif
+
 if &compatible
   set nocompatible               " Be iMproved
   set encoding=utf-8

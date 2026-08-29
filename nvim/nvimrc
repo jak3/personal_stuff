@@ -6,6 +6,11 @@
 " License       : GPLv3
 "-------------------------------------------------------------------------------
 
+" Self-locate this repo instead of relying on $STUFF being set by the shell.
+if empty($STUFF)
+  let $STUFF = fnamemodify(resolve(expand('<sfile>:p')), ':h:h')
+endif
+
 call plug#begin()
 
 " Theme
