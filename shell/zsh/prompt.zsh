@@ -1,6 +1,8 @@
 # http://github.com/olivierverdier/zsh-git-prompt
 # There is now a Haskell implementation as well (<3)
-source /home/jake/repos/zsh-git-prompt/zshrc.sh
+# External plugin, not managed by this repo: see README prerequisites.
+ZSH_GIT_PROMPT="$HOME/repos/zsh-git-prompt/zshrc.sh"
+[ -f "$ZSH_GIT_PROMPT" ] && source "$ZSH_GIT_PROMPT"
 GIT_PROMPT_EXECUTABLE="haskell"
 
 # A script to make using 256 colors in zsh less painful.

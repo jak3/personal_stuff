@@ -13,9 +13,10 @@ if [[ $- != *i* ]] ; then
 fi
 
 
-source ~/personal_stuff/shell/functions
-source ~/personal_stuff/shell/aliases
-source ~/personal_stuff/shell/environment
+STUFF="$HOME/personal_stuff"
+source "$STUFF/shell/glob/functions"
+source "$STUFF/shell/glob/aliases"
+source "$STUFF/shell/glob/environment"
 
 #-------------------------------------------------------------
 # Shell Prompt

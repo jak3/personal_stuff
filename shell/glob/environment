@@ -19,6 +19,8 @@ sbin="/sbin"
 java="${JAVA_HOME}/bin"
 flutter="/opt/android/flutter/bin"
 firebase="/opt/android/firebase/"
+kitty="${HOME}/.local/kitty.app/bin"
+geeqie="/opt/geeqie/bin"
 pubcache="${HOME}/.pub-cache/bin"
 android="/opt/android/apktool:/opt/android/android-studio/bin:/opt/android/Sdk/platform-tools:/opt/android/Sdk/emulator:/opt/android/Sdk/cmdline-tools/latest/bin"
 lcl="${HOME}/.local/bin"
@@ -26,7 +28,7 @@ tex="/opt/texlive/2024/bin/x86_64-linux"
 cabal="${HOME}/.cabal/bin"
 ghcup="${HOME}/.ghcup/bin"
 
-export PATH="${firebase}:${flutter}:${java}:${PATH}:${sbin}:${android}:${lcl}:${tex}:${cabal}:${ghcup}:${pubcache}"
+export PATH="${geeqie}:${kitty}:${java}:${PATH}:${sbin}:${android}:${lcl}:${tex}:${cabal}:${ghcup}"
 export CHROME_EXECUTABLE="/usr/bin/chromium"
 #export CLASSPATH=".:${JAVA_HOME}/lib64:${JAVA_HOME}/lib:/opt/antlr/antlr-4.4-complete.jar:$CLASSPATH"
 
@@ -40,10 +42,10 @@ export LESS='--ignore-case --raw-control-chars'
 #    -c 'map <SPACE> <C-D>' -c 'map b <C-U>' \
 #    -c 'nmap K :Man <C-R>=expand(\\\"<cword>\\\")<CR><CR>' -\""
 export EDITOR='vim'
-export __GIT_PROMPT_DIR=$STUFF/zsh/
+export __GIT_PROMPT_DIR=$STUFF/shell/zsh/
 
-# fast directory handling
-source $HOME/.config/temp.env
+# fast directory handling (machine-local overrides, not tracked in this repo)
+[ -f "$HOME/.config/temp.env" ] && source "$HOME/.config/temp.env"
 
 #Export LS_COLORS
 eval `dircolors $HOME/.dircolors`

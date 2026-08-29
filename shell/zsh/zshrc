@@ -8,7 +8,7 @@ SAVEHIST=1000
 
 # SOURCES {{{
 
-STUFF=/home/jake/personal_stuff
+STUFF="$HOME/personal_stuff"
 
 source $STUFF/shell/glob/environment
 source $STUFF/shell/glob/functions
@@ -20,7 +20,10 @@ source $STUFF/shell/zsh/setopt.zsh
 source $STUFF/shell/zsh/zsh_hooks.zsh
 source $STUFF/shell/zsh/history-substring-search.zsh
 source $STUFF/shell/zsh/prompt.zsh
-source /home/jake/.zsh/plugins/repos/zsh-users/zsh-syntax-highlighting-master/zsh-syntax-highlighting.zsh
+
+# External plugin, not managed by this repo: see README prerequisites.
+ZSH_SYNTAX_HIGHLIGHTING="$HOME/.zsh/plugins/repos/zsh-users/zsh-syntax-highlighting-master/zsh-syntax-highlighting.zsh"
+[ -f "$ZSH_SYNTAX_HIGHLIGHTING" ] && source "$ZSH_SYNTAX_HIGHLIGHTING"
 
 # }}}
 

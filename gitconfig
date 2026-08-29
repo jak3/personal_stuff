@@ -1,7 +1,13 @@
 [user]
-    name =
-    email =
     pager =
+
+# Per-machine identity (name/email), not tracked in this repo.
+# Create it once per install with:
+#   git config -f ~/.gitconfig.local user.name "..."
+#   git config -f ~/.gitconfig.local user.email "..."
+[include]
+    path = ~/.gitconfig.local
+
 [alias]
     b = branch -vv
     bc = branch --contains

@@ -1,11 +1,13 @@
-# [Globals] ---------------------------------------------------------------- {{{
-alias -g C="| xsel -bi"
-alias -g G="| grep"
-alias -g H="| head"
-alias -g L="| less"
-alias -g T="| tail"
-alias -g V="| grep -v"
-alias -g Z="| fzf"
+# [Globals] (zsh-only: `alias -g` is not supported by bash) ---------------- {{{
+if [ -n "$ZSH_VERSION" ]; then
+  alias -g C="| xsel -bi"
+  alias -g G="| grep"
+  alias -g H="| head"
+  alias -g L="| less"
+  alias -g T="| tail"
+  alias -g V="| grep -v"
+  alias -g Z="| fzf"
+fi
 # }}}
 
 # [Generic] ---------------------------------------------------------------- {{{
@@ -70,8 +72,8 @@ alias xs='cd'
 #alias to_c_string="hexdump -v -e '\"\\\\\\x\" 1/1 \"%02x\"'"
 alias ag=rg
 alias antlr4='java -jar /opt/antlr/antlr-4.4-complete.jar'
-alias dropbox="python /home/jack/.dropbox-dist/dropbox.py"
-alias dst="python /home/jack/.dropbox-dist/dropbox.py status"
+alias dropbox="python $HOME/.dropbox-dist/dropbox.py"
+alias dst="python $HOME/.dropbox-dist/dropbox.py status"
 alias grun='java org.antlr.v4.runtime.misc.TestRig'
 alias halt='su -c halt'
 alias k9="kill -9"
@@ -131,10 +133,5 @@ alias gss='git stash save'
 alias gst='git status'
 
 alias cudir='screen -X eval "chdir $PWD"'
-alias initc="mkdir src; cp $STUFF/templates/Makefile.c ./Makefile"
-alias initlatex="mkdir tmp; mkdir bib; touch bib/bib.bib; cp $STUFF/templates/template.tex main.tex; touch main.tex.latexmain"
-alias irc="(sleep 10 && bash $STUFF/scripts/run_once.sh notify-listener.py $STUFF/scripts/notify-listener.py > /dev/null 2>&1) & irssi"
-alias mkd="$STUFF/scripts/mkd.sh"
-alias runonce="$STUFF/scripts/run_once.sh"
 
 # EOF vim: set ts=2 sw=2 tw=80 foldmethod=marker ft=sh :

@@ -94,7 +94,7 @@ rofi.yoffset: 0
 
 ! [urxvt] ------------------------------------------------------------------ {{{
 urxvt*modifier       : alt
-urxvt*perl-lib       : /home/jake/.urxvt/ext
+urxvt*perl-lib       : ~/.urxvt/ext
 urxvt*termName       : rxvt-unicode
 
 !urxvt extensions
