@@ -3,7 +3,12 @@
 # External plugin, not managed by this repo: see README prerequisites.
 ZSH_GIT_PROMPT="$HOME/repos/zsh-git-prompt/zshrc.sh"
 [ -f "$ZSH_GIT_PROMPT" ] && source "$ZSH_GIT_PROMPT"
-GIT_PROMPT_EXECUTABLE="haskell"
+
+# The haskell backend is faster but needs `gitstatus` built by hand (it's
+# not part of the automated install: building it needs a GHC/stack
+# toolchain). Only use it if that binary actually exists; otherwise fall
+# back to zsh-git-prompt's own default (pure zsh, no extra deps).
+[ -x "$__GIT_PROMPT_DIR/src/.bin/gitstatus" ] && GIT_PROMPT_EXECUTABLE="haskell"
 
 # A script to make using 256 colors in zsh less painful.
 # P.C. Shyamshankar <sykora@lucentbeing.com>

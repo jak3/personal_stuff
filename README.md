@@ -19,21 +19,40 @@ symlink diventati orfani (es. dopo che un file è stato spostato in
 
 ### Prerequisiti
 
+Per macchina/utente (root incluso, se serve: vedi sotto), ognuno con la
+propria copia clonata in `~/personal_stuff`.
+
 - `git`, `zsh`, `vim`/`neovim`, `python3` + `pyyaml` (per dotbot: `pip
   install --user pyyaml` o pacchetto di sistema tipo `python3-yaml`)
 - `xorg`, `awesome`, `kitty`, `redshift`, `xscreensaver`/screen locker,
-  `unclutter`, `syndaemon` — per l'ambiente grafico (`X/xinitrc`)
-- Vim plugin manager: dopo l'install, apri vim/nvim e lancia `:PlugInstall`
-  (i plugin vivono in `~/.vim/plugged`, non tracciati in questa repo)
-- Plugin zsh esterni, non gestiti da questa repo (opzionali, con guardia
-  automatica se assenti):
-  - [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting)
-    atteso in `~/.zsh/plugins/repos/zsh-users/zsh-syntax-highlighting-master/`
-  - [zsh-git-prompt](https://github.com/olivierverdier/zsh-git-prompt)
-    atteso in `~/repos/zsh-git-prompt/`
-- Identità git per-macchina: dopo l'install imposta
-  `git config -f ~/.gitconfig.local user.name "..."` e
-  `... user.email "..."` (non tracciata in questa repo)
+  `unclutter`, `syndaemon` — per l'ambiente grafico (`X/xinitrc`); non
+  servono per un utente "di servizio" come root che non fa girare una
+  sessione desktop
+
+### Cosa fa `./install` in automatico
+
+- crea tutti i symlink in `$HOME` (vedi `install.conf.yaml`)
+- clona (se assenti) i plugin zsh esterni non vendorizzati in questa repo:
+  [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting),
+  [zsh-git-prompt](https://github.com/olivierverdier/zsh-git-prompt),
+  [zsh-completions](https://github.com/zsh-users/zsh-completions)
+- lancia `vim +PlugInstall` e `nvim --headless +PlugInstall` (richiede
+  rete; se fallisce, i symlink restano comunque a posto e puoi rilanciare
+  `:PlugInstall` a mano dentro vim/nvim)
+
+### Cosa NON fa (passi manuali, una tantum per utente)
+
+- **Shell di default**: `chsh -s "$(command -v zsh)"` (da root, per un
+  altro utente: `chsh -s $(command -v zsh) nomeutente`)
+- **Identità git**: `git config -f ~/.gitconfig.local user.name "..."` e
+  `... user.email "..."` (non tracciata in questa repo, vedi `[include]`
+  in `gitconfig`)
+- **Prompt git veloce (opzionale)**: `shell/zsh/prompt.zsh` usa il
+  backend Haskell di zsh-git-prompt solo se trova un binario `gitstatus`
+  già compilato in `~/repos/zsh-git-prompt/src/.bin/gitstatus`; senza,
+  usa in automatico il fallback in puro zsh (più lento ma zero
+  dipendenze). Per compilarlo serve un toolchain GHC/stack, quindi non è
+  parte dell'install automatico.
 
 ## Struttura
 
