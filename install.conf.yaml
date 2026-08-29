@@ -1,0 +1,75 @@
+- defaults:
+    link:
+      relink: true
+      create: true
+
+# Removes dangling symlinks in $HOME that used to point into this repo
+# (e.g. after files get renamed/archived) on every re-run.
+- clean: ['~']
+
+- link:
+    ~/.bashrc: bashrc
+    ~/.zshrc: shell/zsh/zshrc
+    ~/.zprofile: shell/zsh/zprofile
+    ~/.dircolors: shell/glob/dircolors
+
+    ~/.vimrc: vimrc
+    ~/.vim: vim
+    ~/.ideavimrc: ideavimrc
+    ~/.config/nvim/init.vim: nvim/nvimrc
+
+    ~/.gitconfig: gitconfig
+    ~/.screenrc: screenrc
+    ~/.inputrc: gdb/inputrc
+    ~/.tridactylrc: tridactylrc
+    ~/.xpdfrc: xpdfrc
+
+    ~/.xinitrc: X/xinitrc
+    # Both names are linked: xinitrc merges ~/.Xresources via xrdb, while
+    # some libXt apps (e.g. urxvt) fall back to reading ~/.Xdefaults directly.
+    ~/.Xresources: X/Xdefaults
+    ~/.Xdefaults: X/Xdefaults
+    ~/.config/awesome/rc.lua: X/awesome4/rc.lua
+    ~/.config/redshift.conf: X/redshift.conf
+
+    ~/.config/kitty/kitty.conf: shell/kitty/kitty.conf
+    ~/.config/fontconfig/fonts.conf: shell/fontconfig/fonts.conf
+    ~/.urxvt/ext: shell/urxvt/ext
+    ~/.tmux.conf: shell/tmux/tmux.conf
+
+# External zsh plugins this repo depends on but doesn't vendor (see README).
+# Cloned only if missing, so re-running ./install is still idempotent and
+# doesn't touch machines that already have them.
+- shell:
+  - command: |
+      mkdir -p ~/.zsh/plugins/repos/zsh-users
+      [ -d ~/.zsh/plugins/repos/zsh-users/zsh-syntax-highlighting-master ] || \
+        git clone --depth 1 https://github.com/zsh-users/zsh-syntax-highlighting.git \
+          ~/.zsh/plugins/repos/zsh-users/zsh-syntax-highlighting-master
+    description: Installing zsh-syntax-highlighting
+    stdout: true
+    stderr: true
+  - command: |
+      [ -d ~/repos/zsh-git-prompt ] || \
+        git clone --depth 1 https://github.com/olivierverdier/zsh-git-prompt.git \
+          ~/repos/zsh-git-prompt
+    description: Installing zsh-git-prompt
+    stdout: true
+    stderr: true
+  - command: |
+      [ -d ~/repos/zsh-completions ] || \
+        git clone --depth 1 https://github.com/zsh-users/zsh-completions.git \
+          ~/repos/zsh-completions
+    description: Installing zsh-completions
+    stdout: true
+    stderr: true
+  - command: |
+      command -v vim >/dev/null && vim +PlugInstall +qall || true
+    description: Installing vim plugins (vim-plug)
+    stdout: true
+    stderr: true
+  - command: |
+      command -v nvim >/dev/null && nvim --headless "+PlugInstall" +qall || true
+    description: Installing neovim plugins (vim-plug)
+    stdout: true
+    stderr: true
