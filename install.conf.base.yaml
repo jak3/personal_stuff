@@ -1,3 +1,7 @@
+# Server-safe subset: shell, editors, git, tmux/screen. No X11/desktop
+# dependencies, safe to run on a headless box or as root.
+# Included by both ./install (desktop) and ./install-server.
+
 - defaults:
     link:
       relink: true
@@ -15,26 +19,11 @@
 
     ~/.vimrc: vimrc
     ~/.vim: vim
-    ~/.ideavimrc: ideavimrc
     ~/.config/nvim/init.vim: nvim/nvimrc
 
     ~/.gitconfig: gitconfig
     ~/.screenrc: screenrc
     ~/.inputrc: gdb/inputrc
-    ~/.tridactylrc: tridactylrc
-    ~/.xpdfrc: xpdfrc
-
-    ~/.xinitrc: X/xinitrc
-    # Both names are linked: xinitrc merges ~/.Xresources via xrdb, while
-    # some libXt apps (e.g. urxvt) fall back to reading ~/.Xdefaults directly.
-    ~/.Xresources: X/Xdefaults
-    ~/.Xdefaults: X/Xdefaults
-    ~/.config/awesome/rc.lua: X/awesome4/rc.lua
-    ~/.config/redshift.conf: X/redshift.conf
-
-    ~/.config/kitty/kitty.conf: shell/kitty/kitty.conf
-    ~/.config/fontconfig/fonts.conf: shell/fontconfig/fonts.conf
-    ~/.urxvt/ext: shell/urxvt/ext
     ~/.tmux.conf: shell/tmux/tmux.conf
 
 # External zsh plugins this repo depends on but doesn't vendor (see README).

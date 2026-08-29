@@ -7,4 +7,5 @@ BASEDIR=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
 cd "${BASEDIR}"
 git submodule update --init --recursive
 
-"${BASEDIR}/dotbot/bin/dotbot" -d "${BASEDIR}" -c install.conf.yaml "${@}"
+"${BASEDIR}/dotbot/bin/dotbot" -d "${BASEDIR}" \
+  -c install.conf.base.yaml -c install.conf.desktop.yaml "${@}"

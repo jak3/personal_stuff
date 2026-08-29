@@ -1,0 +1,19 @@
+# Desktop-only additions on top of install.conf.base.yaml: X11, WM,
+# terminal emulator, PDF viewer, browser. Only ./install loads this.
+
+- link:
+    ~/.ideavimrc: ideavimrc
+    ~/.tridactylrc: tridactylrc
+    ~/.xpdfrc: xpdfrc
+
+    ~/.xinitrc: X/xinitrc
+    # Both names are linked: xinitrc merges ~/.Xresources via xrdb, while
+    # some libXt apps (e.g. urxvt) fall back to reading ~/.Xdefaults directly.
+    ~/.Xresources: X/Xdefaults
+    ~/.Xdefaults: X/Xdefaults
+    ~/.config/awesome/rc.lua: X/awesome4/rc.lua
+    ~/.config/redshift.conf: X/redshift.conf
+
+    ~/.config/kitty/kitty.conf: shell/kitty/kitty.conf
+    ~/.config/fontconfig/fonts.conf: shell/fontconfig/fonts.conf
+    ~/.urxvt/ext: shell/urxvt/ext

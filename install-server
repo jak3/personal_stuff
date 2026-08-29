@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Minimal install for headless machines/root: shell, editors, git, tmux.
+# No X11/WM/browser/PDF viewer configs. See install.conf.base.yaml.
+
+set -e
+
+BASEDIR=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
+
+cd "${BASEDIR}"
+git submodule update --init --recursive
+
+"${BASEDIR}/dotbot/bin/dotbot" -d "${BASEDIR}" -c install.conf.base.yaml "${@}"

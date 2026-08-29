@@ -9,13 +9,15 @@ tramite la variabile `$STUFF`.
 ```
 git clone --recursive <url-di-questa-repo> ~/personal_stuff
 cd ~/personal_stuff
-./install
+./install            # macchina desktop: shell + editor + X11/awesome/kitty/...
+./install-server     # macchina headless/server, root: solo shell + editor + git + tmux
 ```
 
-Rilanciabile in sicurezza: `./install` non sovrascrive file non gestiti da
-questa repo (fallisce e lo segnala invece di sovrascrivere), e ripulisce i
-symlink diventati orfani (es. dopo che un file è stato spostato in
-`archive/`).
+Entrambi rilanciabili in sicurezza: non sovrascrivono file non gestiti da
+questa repo (falliscono e lo segnalano invece di sovrascrivere), e ripuliscono
+i symlink diventati orfani (es. dopo che un file è stato spostato in
+`archive/`). `./install` esegue `install.conf.base.yaml` +
+`install.conf.desktop.yaml`; `./install-server` solo il primo.
 
 ### Prerequisiti
 
@@ -24,19 +26,19 @@ propria copia clonata in `~/personal_stuff`.
 
 - `git`, `zsh`, `vim`/`neovim`, `python3` + `pyyaml` (per dotbot: `pip
   install --user pyyaml` o pacchetto di sistema tipo `python3-yaml`)
-- `xorg`, `awesome`, `kitty`, `redshift`, `xscreensaver`/screen locker,
-  `unclutter`, `syndaemon` — per l'ambiente grafico (`X/xinitrc`); non
-  servono per un utente "di servizio" come root che non fa girare una
-  sessione desktop
+- Solo per `./install` (desktop): `xorg`, `awesome`, `kitty`, `redshift`,
+  `xscreensaver`/screen locker, `unclutter`, `syndaemon` — per l'ambiente
+  grafico (`X/xinitrc`). Non servono per `./install-server`.
 
-### Cosa fa `./install` in automatico
+### Cosa fanno `./install`/`./install-server` in automatico
 
-- crea tutti i symlink in `$HOME` (vedi `install.conf.yaml`)
-- clona (se assenti) i plugin zsh esterni non vendorizzati in questa repo:
+- creano i symlink in `$HOME` (vedi `install.conf.base.yaml` +
+  `install.conf.desktop.yaml`)
+- clonano (se assenti) i plugin zsh esterni non vendorizzati in questa repo:
   [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting),
   [zsh-git-prompt](https://github.com/olivierverdier/zsh-git-prompt),
   [zsh-completions](https://github.com/zsh-users/zsh-completions)
-- lancia `vim +PlugInstall` e `nvim --headless +PlugInstall` (richiede
+- lanciano `vim +PlugInstall` e `nvim --headless +PlugInstall` (richiede
   rete; se fallisce, i symlink restano comunque a posto e puoi rilanciare
   `:PlugInstall` a mano dentro vim/nvim)
 
@@ -66,6 +68,7 @@ propria copia clonata in `~/personal_stuff`.
 
 ## Aggiornare i link
 
-`install.conf.yaml` descrive tutti i symlink creati in `$HOME`. Per
-aggiungere una nuova configurazione, aggiungi una riga a `link:` e rilancia
-`./install`.
+`install.conf.base.yaml` (shell/editor/git/tmux, server-safe) e
+`install.conf.desktop.yaml` (X11/WM/kitty/...) descrivono tutti i symlink
+creati in `$HOME`. Per aggiungere una nuova configurazione, aggiungi una riga
+al file giusto e rilancia `./install` (o `./install-server`).
