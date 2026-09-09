@@ -1,0 +1,28 @@
+#!/bin/bash
+# Wraps the real slackpkg: any run that touches glib2/gobject-introspection/cairo
+# re-applies the lgi load_enum patch afterwards (see patch-lgi-ffi.sh) -- those
+# are the packages whose version bumps have broken lgi/awesome so far.
+# Put ahead of /usr/sbin in root's PATH by shell/glob/environment.
+REAL=/usr/sbin/slackpkg
+DIR=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
+
+watched_pkgs() {
+    ls /var/log/packages/ 2>/dev/null | grep -E '^(glib2|gobject-introspection|cairo)-[0-9]'
+}
+
+before=$(watched_pkgs)
+"$REAL" "$@"
+rc=$?
+after=$(watched_pkgs)
+
+if [ "$before" != "$after" ]; then
+    echo ""
+    echo "[slackpkg] glib2/gobject-introspection/cairo changed -- re-applying lgi load_enum patch..."
+    if [ -x "$DIR/patch-lgi-ffi.sh" ]; then
+        "$DIR/patch-lgi-ffi.sh"
+    else
+        echo "[slackpkg] $DIR/patch-lgi-ffi.sh not found -- patch it by hand." >&2
+    fi
+fi
+
+exit $rc

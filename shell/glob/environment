@@ -47,6 +47,11 @@ export __GIT_PROMPT_DIR=$STUFF/shell/zsh/
 # fast directory handling (machine-local overrides, not tracked in this repo)
 [ -f "$HOME/.config/temp.env" ] && source "$HOME/.config/temp.env"
 
+# Slackware-only, root-only: shadows /usr/sbin/slackpkg with a wrapper that
+# re-patches lgi after glib2/gobject-introspection/cairo updates (see
+# scripts/slackware/slackpkg).
+[ "$(id -u)" -eq 0 ] && export PATH="$STUFF/scripts/slackware:${PATH}"
+
 #Export LS_COLORS
 eval `dircolors $HOME/.dircolors`
 
