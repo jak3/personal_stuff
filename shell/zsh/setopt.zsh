@@ -1,9 +1,6 @@
 # Now we can pipe to multiple outputs!
 setopt MULTIOS
 
-# Spell check commands!  (Sometimes annoying)
-setopt CORRECT
-
 # This makes cd=pushd
 setopt AUTO_PUSHD
 
@@ -23,12 +20,9 @@ setopt PUSHD_TO_HOME
 # this will ignore multiple directories for the stack.  Useful?  I dunno.
 setopt PUSHD_IGNORE_DUPS
 
-# use magic (this is default, but it can't hurt!)
-setopt ZLE
-
 setopt NO_HUP
 
-setopt VI
+# (vi keymap is selected with `bindkey -v` in bindkeys.zsh)
 
 # ===== Basics
 
@@ -41,11 +35,17 @@ setopt INTERACTIVE_COMMENTS
 
 # ===== History
 
-# Allow multiple terminal sessions to all append to one zsh command history
-setopt APPEND_HISTORY
+# Write commands as they are typed and share them live between open shells
+setopt SHARE_HISTORY
 
-# Add comamnds as they are typed, don't wait until shell exit
-setopt INC_APPEND_HISTORY
+# Commands starting with a space are not saved
+setopt HIST_IGNORE_SPACE
+
+# When trimming history, drop duplicates first
+setopt HIST_EXPIRE_DUPS_FIRST
+
+# Show the expansion of !! / !$ etc. before running it
+setopt HIST_VERIFY
 
 # Do not write events to history that are duplicates of previous events
 setopt HIST_IGNORE_DUPS

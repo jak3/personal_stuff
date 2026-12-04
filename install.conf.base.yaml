@@ -39,6 +39,13 @@
     stdout: true
     stderr: true
   - command: |
+      [ -d ~/.zsh/plugins/repos/zsh-users/zsh-history-substring-search ] || \
+        git clone --depth 1 https://github.com/zsh-users/zsh-history-substring-search.git \
+          ~/.zsh/plugins/repos/zsh-users/zsh-history-substring-search
+    description: Installing zsh-history-substring-search
+    stdout: true
+    stderr: true
+  - command: |
       [ -d ~/repos/zsh-completions ] || \
         git clone --depth 1 https://github.com/zsh-users/zsh-completions.git \
           ~/repos/zsh-completions

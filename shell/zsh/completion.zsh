@@ -3,21 +3,14 @@
 
 zmodload -i zsh/complist
 
-autoload -U bashcompinit
-bashcompinit
-
-if [ `whoami` != "root" ]
-then
-autoload -U compinit && compinit
-if command -v register-python-argcomplete >/dev/null && command -v pipx >/dev/null; then
-  eval "$(register-python-argcomplete pipx)"
+if [[ $EUID -ne 0 ]]; then
+  autoload -Uz compinit && compinit
+  # bash-style completions need compinit to have run first
+  autoload -Uz bashcompinit && bashcompinit
+  if command -v register-python-argcomplete >/dev/null && command -v pipx >/dev/null; then
+    eval "$(register-python-argcomplete pipx)"
+  fi
 fi
-fi
-
-# man zshcontrib
-zstyle ':vcs_info:*' actionformats '%F{5}(%f%s%F{5})%F{3}-%F{5}[%F{2}%b%F{3}|%F{1}%a%F{5}]%f '
-zstyle ':vcs_info:*' formats '%F{5}(%f%s%F{5})%F{3}-%F{5}[%F{2}%b%F{5}]%f '
-zstyle ':vcs_info:*' enable git #svn cvs
 
 # Enable completion caching, use rehash to clear
 zstyle ':completion::complete:*' use-cache on
@@ -25,6 +18,9 @@ zstyle ':completion::complete:*' cache-path ~/.zsh/cache/$HOST
 
 # Fallback to built in ls colors
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+
+# Navigable completion menu (arrows/hjkl after the second TAB)
+zstyle ':completion:*' menu select
 
 # Make the list prompt friendly
 zstyle ':completion:*' list-prompt '%SAt %p: Hit TAB for more, or the character to insert%s'

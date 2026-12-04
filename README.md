@@ -36,6 +36,7 @@ propria copia clonata in `~/personal_stuff`.
   `install.conf.desktop.yaml`)
 - clonano (se assenti) i plugin zsh esterni non vendorizzati in questa repo:
   [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting),
+  [zsh-history-substring-search](https://github.com/zsh-users/zsh-history-substring-search),
   [zsh-completions](https://github.com/zsh-users/zsh-completions)
 - lanciano `vim +PlugInstall` e `nvim --headless +PlugInstall` (richiede
   rete; se fallisce, i symlink restano comunque a posto e puoi rilanciare
@@ -51,6 +52,9 @@ propria copia clonata in `~/personal_stuff`.
 - **Prompt git**: `shell/zsh/prompt.zsh` usa solo `vcs_info` (built-in di
   zsh), nessun plugin da installare. Se avevi la vecchia copia di
   zsh-git-prompt puoi cancellarla: `rm -rf ~/repos/zsh-git-prompt`.
+- **fzf (opzionale, ≥0.48)**: `git clone --depth 1 https://github.com/junegunn/fzf ~/repos/fzf && ~/repos/fzf/install --bin`
+  (per aggiornarlo: `git -C ~/repos/fzf pull && ~/repos/fzf/install --bin`).
+  `shell/zsh/fzf.zsh` lo carica se c'è, altrimenti non fa nulla.
 
 ## Struttura
 

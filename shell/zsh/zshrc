@@ -3,8 +3,8 @@
 #   Author       : jake
 #--------------------------------------------------------------------------------
 HISTFILE=~/.histfile
-HISTSIZE=1000
-SAVEHIST=1000
+HISTSIZE=100000
+SAVEHIST=100000
 
 # SOURCES {{{
 
@@ -14,20 +14,24 @@ source $STUFF/shell/glob/environment
 source $STUFF/shell/glob/functions
 source $STUFF/shell/glob/aliases
 
-source $STUFF/shell/zsh/bindkeys.zsh
 source $STUFF/shell/zsh/completion.zsh
 source $STUFF/shell/zsh/setopt.zsh
 source $STUFF/shell/zsh/zsh_hooks.zsh
-source $STUFF/shell/zsh/history-substring-search.zsh
 source $STUFF/shell/zsh/prompt.zsh
 
 # External plugin, not managed by this repo: see README prerequisites.
 ZSH_SYNTAX_HIGHLIGHTING="$HOME/.zsh/plugins/repos/zsh-users/zsh-syntax-highlighting-master/zsh-syntax-highlighting.zsh"
 [ -f "$ZSH_SYNTAX_HIGHLIGHTING" ] && source "$ZSH_SYNTAX_HIGHLIGHTING"
 
+# Must be sourced after zsh-syntax-highlighting (see its README).
+# Key bindings for it live in bindkeys.zsh.
+ZSH_HISTORY_SUBSTRING_SEARCH="$HOME/.zsh/plugins/repos/zsh-users/zsh-history-substring-search/zsh-history-substring-search.zsh"
+[ -f "$ZSH_HISTORY_SUBSTRING_SEARCH" ] && source "$ZSH_HISTORY_SUBSTRING_SEARCH"
+source $STUFF/shell/zsh/bindkeys.zsh
+
 # }}}
 
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+source $STUFF/shell/zsh/fzf.zsh
 
 # The next line updates PATH for the Google Cloud SDK.
 if [ -f '/opt/google-cloud-sdk/path.zsh.inc' ]; then . '/opt/google-cloud-sdk/path.zsh.inc'; fi

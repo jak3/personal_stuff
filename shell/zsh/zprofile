@@ -1,6 +1,6 @@
 #
-# ~/.zprofile
+# ~/.zprofile — login shells only. zsh loads ~/.zshrc by itself afterwards
+# for interactive shells, so don't source it here.
 #
 
-[[ -f ~/.bash_profile ]] && . ~/.bash_profile
-[[ -f ~/.zshrc ]] && . ~/.zshrc
+[[ -d ~/.cargo/bin ]] && path=(~/.cargo/bin $path)
