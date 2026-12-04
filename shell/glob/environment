@@ -42,7 +42,6 @@ export LESS='--ignore-case --raw-control-chars'
 #    -c 'map <SPACE> <C-D>' -c 'map b <C-U>' \
 #    -c 'nmap K :Man <C-R>=expand(\\\"<cword>\\\")<CR><CR>' -\""
 export EDITOR='vim'
-export __GIT_PROMPT_DIR=$STUFF/shell/zsh/
 
 # fast directory handling (machine-local overrides, not tracked in this repo)
 [ -f "$HOME/.config/temp.env" ] && source "$HOME/.config/temp.env"
@@ -52,7 +51,8 @@ export __GIT_PROMPT_DIR=$STUFF/shell/zsh/
 # scripts/slackware/slackpkg).
 [ "$(id -u)" -eq 0 ] && export PATH="$STUFF/scripts/slackware:${PATH}"
 
-#Export LS_COLORS
-eval `dircolors $HOME/.dircolors`
+# Export LS_COLORS (GNU coreutils only)
+command -v dircolors >/dev/null && [ -r "$HOME/.dircolors" ] && \
+  eval "$(dircolors -b "$HOME/.dircolors")"
 
 stty -ixon
