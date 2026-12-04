@@ -5,13 +5,27 @@
 " changed by hand with :set and persisted in the browser.
 sanitise tridactyllocal tridactylsync
 
-" ── Tabs ─────────────────────────────────────────────────────────────────────
+" ── Settings ─────────────────────────────────────────────────────────────────
+set theme dark
+" Hints: type part of the link text to filter, not only the hint letters
+set hintfiltermode vimperator-reflow
+set searchengine brave
+
+" ── Tabs / windows ───────────────────────────────────────────────────────────
 bind l tabnext
 bind h tabprev
+bind ,1 tab 1
+bind ,l tablast
+bind ,b tab #
+" ,p: search in a new private window; ,f: open a hinted link in one
+bind ,p fillcmdline winopen -private duckduckgo
+bind ,f hint -wp
 
 " ── Dictionaries / translators (type the word after the prefilled URL) ──────
 bind ,q fillcmdline_notrail tabopen https://www.linguee.com/english-italian/search?source=auto&query=
 bind ,w fillcmdline_notrail tabopen https://www.wordreference.com/enit/
+bind ,W fillcmdline_notrail tabopen https://www.wordreference.com/iten/
+bind ,i fillcmdline_notrail tabopen https://www.treccani.it/vocabolario/
 bind ,e fillcmdline_notrail tabopen https://www.deepl.com/translator#en/it/
 bind ,t fillcmdline_notrail tabopen https://translate.google.com/?sl=en&tl=it&text=
 bind ,T fillcmdline_notrail tabopen https://translate.google.com/?sl=it&tl=en&text=
@@ -25,10 +39,6 @@ set editorcmd kitty -e vim %f '+normal!%lGzv%c|'
 
 " ;v: pick a link with hints and play it in mpv (YouTube needs yt-dlp).
 bind ;v hint -W mpvsafe
-
-" ── Clipboard ───────────────────────────────────────────────────────────────
-" ym: copy the current page as a Markdown link, [title](url).
-bind ym clipboard yankmd
 
 " ── Sites with their own keyboard shortcuts ─────────────────────────────────
 " Start in ignore mode there (Shift-Esc toggles back to Tridactyl).
