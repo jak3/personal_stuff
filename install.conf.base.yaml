@@ -46,6 +46,13 @@
     stdout: true
     stderr: true
   - command: |
+      [ -d ~/.tmux/plugins/tpm ] || \
+        git clone --depth 1 https://github.com/tmux-plugins/tpm.git \
+          ~/.tmux/plugins/tpm
+    description: Installing tmux plugin manager (tpm)
+    stdout: true
+    stderr: true
+  - command: |
       [ -d ~/repos/zsh-completions ] || \
         git clone --depth 1 https://github.com/zsh-users/zsh-completions.git \
           ~/repos/zsh-completions

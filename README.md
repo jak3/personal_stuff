@@ -38,6 +38,8 @@ propria copia clonata in `~/personal_stuff`.
   [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting),
   [zsh-history-substring-search](https://github.com/zsh-users/zsh-history-substring-search),
   [zsh-completions](https://github.com/zsh-users/zsh-completions)
+  e [tpm](https://github.com/tmux-plugins/tpm) per tmux (i plugin tmux veri
+  e propri si installano poi dentro tmux con `prefix + I`)
 - lanciano `vim +PlugInstall` e `nvim --headless +PlugInstall` (richiede
   rete; se fallisce, i symlink restano comunque a posto e puoi rilanciare
   `:PlugInstall` a mano dentro vim/nvim)
