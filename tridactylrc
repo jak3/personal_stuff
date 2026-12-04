@@ -1,10 +1,36 @@
+" Tridactyl config (linked to ~/.tridactylrc by ./install).
+" Reload after editing with  :source  (needs the native messenger: :native).
+
+" Make this file the single source of truth: forget settings that were
+" changed by hand with :set and persisted in the browser.
+sanitise tridactyllocal tridactylsync
+
+" ── Tabs ─────────────────────────────────────────────────────────────────────
 bind l tabnext
 bind h tabprev
+
+" ── Dictionaries / translators (type the word after the prefilled URL) ──────
 bind ,q fillcmdline_notrail tabopen https://www.linguee.com/english-italian/search?source=auto&query=
-bind ,w fillcmdline_notrail tabopen http://www.wordreference.com/enit/
+bind ,w fillcmdline_notrail tabopen https://www.wordreference.com/enit/
 bind ,e fillcmdline_notrail tabopen https://www.deepl.com/translator#en/it/
-bind ,t fillcmdline_notrail tabopen http://translate.google.it/#en|it|
-bind ,T fillcmdline_notrail tabopen http://translate.google.it/#it|en|
-bing ,g fillcmdline_notrail tabopen https://www.goodreads.com/search?q=
+bind ,t fillcmdline_notrail tabopen https://translate.google.com/?sl=en&tl=it&text=
+bind ,T fillcmdline_notrail tabopen https://translate.google.com/?sl=it&tl=en&text=
+bind ,g fillcmdline_notrail tabopen https://www.goodreads.com/search?q=
 bind ,x fillcmdline_notrail tabopen https://www.oxfordlearnersdictionaries.com/definition/english/
-bind ,c fillcmdline_notrail tabopen http://dictionary.cambridge.org/dictionary/british/
+bind ,c fillcmdline_notrail tabopen https://dictionary.cambridge.org/dictionary/english/
+
+" ── External tools (native messenger) ───────────────────────────────────────
+" Ctrl-I in a text field: edit it in vim, the text goes back on save+quit.
+set editorcmd kitty -e vim %f '+normal!%lGzv%c|'
+
+" ;v: pick a link with hints and play it in mpv (YouTube needs yt-dlp).
+bind ;v hint -W mpvsafe
+
+" ── Clipboard ───────────────────────────────────────────────────────────────
+" ym: copy the current page as a Markdown link, [title](url).
+bind ym clipboard yankmd
+
+" ── Sites with their own keyboard shortcuts ─────────────────────────────────
+" Start in ignore mode there (Shift-Esc toggles back to Tridactyl).
+autocmd DocStart mail.google.com mode ignore
+autocmd DocStart www.youtube.com mode ignore
