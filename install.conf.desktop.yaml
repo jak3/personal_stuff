@@ -12,6 +12,7 @@
     ~/.Xresources: X/Xdefaults
     ~/.Xdefaults: X/Xdefaults
     ~/.config/awesome/rc.lua: X/awesome4/rc.lua
+    ~/.config/awesome/pomodoro.lua: X/awesome4/pomodoro.lua
     ~/.config/redshift.conf: X/redshift.conf
 
     ~/.config/kitty/kitty.conf: shell/kitty/kitty.conf
