@@ -9,16 +9,20 @@ let mapleader = ","
 let g:main_font = "Monospace\\ 9"
 let g:small_font = "Monospace\\ 2"
 
-set pastetoggle=<F11>
-" undodir file only to /tmp
+" Undo history, swap and backup files in a private per-user state dir
+" (vim and nvim undo files are incompatible, hence separate dirs).
+let s:state = expand('~/.local/state/' . (has('nvim') ? 'nvim' : 'vim'))
+for s:d in ['undo', 'swap', 'backup']
+  if !isdirectory(s:state . '/' . s:d)
+    call mkdir(s:state . '/' . s:d, 'p', 0700)
+  endif
+endfor
+let &undodir   = s:state . '/undo//'
+let &directory = s:state . '/swap//'
+let &backupdir = s:state . '/backup//'
 set undofile
-set undodir=/tmp/vim/undo
 set undolevels=1000
 set undoreload=10000
-
-" backup file only to /tmp
-set backupdir=/tmp/vim/backup
-set directory=/tmp/vim/swap
 
 " Tabstops are 2 spaces
 set tabstop=2
@@ -27,8 +31,13 @@ set softtabstop=2
 set autoindent " Should be before expandtab or '>' '<'
 set expandtab  " indent commands does not work properly
 
-" Printing options
-set printoptions=header:0,paper:letter
+" Vim-only options (removed in nvim)
+if !has('nvim')
+  set pastetoggle=<F11>
+  set printoptions=header:0,paper:letter
+  set guioptions=acg
+  set key=               " Disable encryption (:X)
+endif
 " set the search scan to wrap lines
 set wrapscan
 " I'm happy to type the case of things. I tried the ignorecase, smartcase
@@ -75,8 +84,6 @@ set showmatch
 set mousehide
 " Set up the gui cursor to look nice
 set guicursor=n-v-c:block-Cursor-blinkon0,ve:ver35-Cursor,o:hor50-Cursor,i-ci:ver25-Cursor,r-cr:hor20-Cursor,sm:block-Cursor-blinkwait175-blinkoff150-blinkon175
-" set the gui options the way I like
-set guioptions=acg
 
 " Setting this below makes it show that error messages don't disappear after one second on startup.
 "set debug=msg
@@ -100,8 +107,6 @@ set foldnestmax=4
 set scrolloff=8
 " Allow the cursor to go in to "invalid" places
 set virtualedit=all
-" Disable encryption (:X)
-set key=
 " Make the command-line completion better
 set wildmenu
 " Make it easier to complete buffers, open files, etc...
@@ -125,7 +130,6 @@ set clipboard+=unnamed
 " Automatically read a file that has changed on disk
 set autoread
 
-set grepprg=ag\ $*
 
 " set left number column hybrid mode
 set relativenumber
@@ -311,10 +315,9 @@ endfunction
 nmap <silent> <leader>C :set opfunc=ClearText<CR>g@
 vmap <silent> <leader>C :<C-U>call ClearText(visual(), 1)<CR>
 
-if executable('ag')
-    " Note we extract the column as well as the file and line number
-    set grepprg=ag\ --nogroup\ --nocolor\ --column
-    set grepformat=%f:%l:%c%m
+if executable('rg')
+    set grepprg=rg\ --vimgrep\ --smart-case
+    set grepformat=%f:%l:%c:%m
 endif
 
 if !exists('g:bufferJumpList')
@@ -465,10 +468,11 @@ function! FillLineHere( str )
     endif
 endfunction
 
-map <leader>f :call FillLine( '-' )<cr>
-map <leader>F :call FillLine( '=' )<cr>
-map <leader>h :call FillLineHere( '-' )<cr>
-map <leader>H :call FillLineHere( '=' )<cr>
+" (,f/,F/,h/,H used to clash with the fzf ,f* maps and wait for timeoutlen)
+map <leader>f- :call FillLine( '-' )<cr>
+map <leader>f= :call FillLine( '=' )<cr>
+map <leader>h- :call FillLineHere( '-' )<cr>
+map <leader>h= :call FillLineHere( '=' )<cr>
 
 " }}}
 
@@ -514,7 +518,9 @@ command! FreemindToList call FreemindToListF()
 
 " Section: Auto commands {{{
 
-"" TODO: clean up!
+" Grouped and cleared, so re-sourcing the vimrc (,sv) doesn't duplicate them.
+augroup vimrc_glob
+autocmd!
 " and handle the following map only for text files no programming languages
 au BufNewFile,BufReadPost *.fool setl syntax=fool
 au BufNewFile,BufReadPost *.g,*.g3,*.g4 setl makeprg=java\ -jar\ /opt/antlr/antlr-3.5.2-complete.jar\ -o\ src/it/unibo/lpemc/implementation/\ %
@@ -578,8 +584,22 @@ autocmd QuickFixCmdPost    l* nested lwindow
 " One way to make sure to remove all trailing whitespace in a file is to set an
 " autocmd in your .vimrc file. Every time the user issues a :w command, Vim will
 " automatically remove all trailing whitespace before saving.
-autocmd BufWritePre * :%s/\s\+$//e
-autocmd BufWritePre * :retab
+augroup END
+
+" Strip trailing whitespace on save, except where it is meaningful
+" (markdown hard line breaks, diffs). :retab is no longer automatic.
+function! s:StripTrailingWhitespace() abort
+  if &binary || index(['markdown', 'diff', 'patch', 'mail'], &filetype) >= 0
+    return
+  endif
+  let l:view = winsaveview()
+  keeppatterns %s/\s\+$//e
+  call winrestview(l:view)
+endfunction
+augroup vimrc_strip
+  autocmd!
+  autocmd BufWritePre * call s:StripTrailingWhitespace()
+augroup END
 
 " }}}
 

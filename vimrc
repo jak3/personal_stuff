@@ -13,20 +13,13 @@ if empty($STUFF)
   let $STUFF = fnamemodify(resolve(expand('<sfile>:p')), ':h')
 endif
 
-if &compatible
-  set nocompatible               " Be iMproved
-  set encoding=utf-8
-  set fileencoding=utf-8
-  scriptencoding utf-8
-
-  filetype off
-  runtime! ftplugin/man.vim      " man page in a Vim window
-  set rtp+=~/repos/fzf
+" (No `if &compatible` guard: having a vimrc already implies nocompatible,
+" so anything inside it never ran.)
+if !has('nvim')
+  set encoding=utf-8               " nvim is always utf-8 and refuses changes
 endif
-
-" weird: https://robertbasic.com/blog/force-python-version-in-vim/
-if has('python3')
-endif
+scriptencoding utf-8
+runtime! ftplugin/man.vim          " :Man, man pages in a Vim window
 
 " Section: vim-plug {{{
 
@@ -42,7 +35,12 @@ Plug 'vim-airline/vim-airline-themes'           " Extra themes for vim-airline
 
 " === Generic Tools ===
 Plug 'junegunn/vim-easy-align'                  " Interactive text alignment
-Plug 'junegunn/fzf', { 'do': { -> fzf#install() } } " Fuzzy finder backend
+" Fuzzy finder backend: reuse the shell's checkout if present (one fzf only)
+if isdirectory(expand('~/repos/fzf'))
+  Plug '~/repos/fzf'
+else
+  Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
+endif
 Plug 'junegunn/fzf.vim'                         " FZF integration with Vim
 Plug 'preservim/tagbar'                         " Code structure sidebar (tags, functions, etc.)
 Plug 'tenfyzhong/tagbar-ext.vim'                " Extensions for tagbar
@@ -58,7 +56,6 @@ Plug 'ludovicchabant/vim-gutentags'             " Auto-updating tags generator
 
 " === IDE / Completion ===
 Plug 'neoclide/coc.nvim', {'branch': 'release'} " Intellisense engine (LSP, completion, linting)
-Plug 'rking/ag.vim'                             " Search using `ag` (The Silver Searcher)
 "Plug 'SirVer/ultisnips'                         " Snippet engine (can conflict with Coc mappings)
 "Plug 'honza/vim-snippets'                       " Snippet definitions for UltiSnips
 
@@ -80,7 +77,15 @@ Plug 'dart-lang/dart-vim-plugin'               " Dart language support
 Plug 'leafgarland/typescript-vim'              " Basic TypeScript syntax support
 Plug 'HerringtonDarkholme/yats.vim'            " Advanced TypeScript syntax highlighting
 
+if has('nvim')
+  Plug 'mason-org/mason.nvim'                   " LSP/DAP/linter installer (nvim only)
+endif
+
 call plug#end()
+
+if has('nvim')
+  lua pcall(function() require("mason").setup() end)
+endif
 
 " }}}
 

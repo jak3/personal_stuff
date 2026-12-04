@@ -1,15 +1,3 @@
-" Section: UltiSnips {{{
-
-" Trigger configuration. Do not use <tab> if you use completion plugins
-let g:UltiSnipsExpandTrigger="<C-l>"
-let g:UltiSnipsJumpForwardTrigger="<c-j>"
-let g:UltiSnipsJumpBackwardTrigger="<c-k>"
-
-" If you want :UltiSnipsEdit to split your window.
-let g:UltiSnipsEditSplit="vertical"
-
-" }}}
-
 " Section: airline {{{
 if !exists('g:airline_symbols')
     let g:airline_symbols = {}
@@ -37,10 +25,6 @@ let g:airline#extensions#branch#enabled = 1
 let g:airline#extensions#branch#empty_message = ''
 let g:airline#extensions#branch#displayed_head_limit = 10
 let g:airline_section_y='Buf:#%n [%b][0x%B]'
-" }}}
-
-" Section: ctrlp {{{
- let g:ctrlp_map = '<c-f>'
 " }}}
 
 " Section: instant markdown {{{
@@ -108,25 +92,6 @@ let g:tagbar_type_javascript = {
     \ }
     \ }
 let g:tagbar_type_javascriptreact = g:tagbar_type_javascript
-" }}}
-
-" Section: syntastic {{{
-set statusline+=%#warningmsg#
-set statusline+=%{SyntasticStatuslineFlag()}
-set statusline+=%*
-
-let g:syntastic_always_populate_loc_list = 1
-let g:syntastic_auto_loc_list = 1
-let g:syntastic_check_on_open = 1
-let g:syntastic_check_on_wq = 0
-let g:syntastic_lua_checkers = ["luac", "luacheck"]
-let g:syntastic_lua_luacheck_args = "--ignore 'robot' 'log' -g -u --no-unused-args"
-"let g:syntastic_javascript_checkers = ['jshint']
-" }}}
-
-" Section: vim-table-mode {{{
-let g:table_mode_corner_corner="+"
-let g:table_mode_header_fillchar="="
 " }}}
 
 " Section: ack {{{
@@ -246,8 +211,8 @@ command! -bang -nargs=* GGrep
     \   fzf#vim#with_preview({'dir': systemlist('git rev-parse --show-toplevel')[0]}), <bang>0)
 " }}}
 
-" Section: ag {{{
-nnoremap <leader>ag :<C-u>Ag<space>
+" Section: ack (rg backend) {{{
+nnoremap <leader>ag :<C-u>Ack!<space>
 " }}}
 
 " Section: coc {{{
@@ -263,7 +228,6 @@ nmap <silent> [g <Plug>(coc-diagnostic-prev)
 nmap <silent> ]g <Plug>(coc-diagnostic-next)
 
 " Use K to show documentation in preview window.
-nnoremap <silent> K :call ShowDocumentation()<CR>
 nnoremap <silent> K :call ShowDocumentation()<CR>
 
 function! ShowDocumentation()
@@ -282,7 +246,8 @@ nmap <leader>qf <Plug>(coc-fix-current)
 nmap <leader>rn <Plug>(coc-rename)
 
 " Run the Code Lens action on the current line.
-nmap <leader>cl  <Plug>(coc-codelens-action)
+" (,cl is taken: it closes the window on the right)
+nmap <leader>cL  <Plug>(coc-codelens-action)
 
 " Formatting selected code.
 xmap <leader>cx <Plug>(coc-format-selected)
@@ -290,13 +255,16 @@ nmap <leader>cx <Plug>(coc-format-selected)
 
 augroup LateMapping
   autocmd!
-  autocmd User CocNvimInit nmap <leader>th :CocCommand document.toggleInlayHint<CR>
+  autocmd User CocNvimInit nmap <leader>ih :CocCommand document.toggleInlayHint<CR>
 augroup END
 
-" Highlight the symbol and its references when holding the cursor.
-autocmd CursorHold * silent call CocActionAsync('highlight')
-autocmd CursorHoldI * silent call CocActionAsync('showSignatureHelp')
-autocmd FileType python let b:coc_root_patterns = ['.git', '.env', 'venv', '.venv', 'setup.cfg', 'setup.py', 'pyproject.toml', 'pyrightconfig.json']
+augroup vimrc_coc
+  autocmd!
+  " Highlight the symbol and its references when holding the cursor.
+  autocmd CursorHold * silent call CocActionAsync('highlight')
+  autocmd CursorHoldI * silent call CocActionAsync('showSignatureHelp')
+  autocmd FileType python let b:coc_root_patterns = ['.git', '.env', 'venv', '.venv', 'setup.cfg', 'setup.py', 'pyproject.toml', 'pyrightconfig.json']
+augroup END
 
 " Some servers have issues with backup files, see #649.
 set nobackup
@@ -315,7 +283,6 @@ set signcolumn=yes
 " other plugin before putting this into your config.
 inoremap <silent><expr> <TAB>
       \ coc#pum#visible() ? coc#pum#next(1):
-      \ CheckBackspace() ? "<tab>" :
       \ CheckBackspace() ? "\<Tab>" :
       \ coc#refresh()
 inoremap <expr><S-TAB> coc#pum#visible() ? coc#pum#prev(1) : "\<C-h>"
