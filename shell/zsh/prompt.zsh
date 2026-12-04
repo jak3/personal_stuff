@@ -1,53 +1,55 @@
-# http://github.com/olivierverdier/zsh-git-prompt
-# There is now a Haskell implementation as well (<3)
-# External plugin, not managed by this repo: see README prerequisites.
-ZSH_GIT_PROMPT="$HOME/repos/zsh-git-prompt/zshrc.sh"
-[ -f "$ZSH_GIT_PROMPT" ] && source "$ZSH_GIT_PROMPT"
+# Git-aware prompt built only on zsh built-ins (vcs_info): no external
+# plugins, no python/haskell helpers, safe for ./install-server too.
+# Requires `setopt PROMPT_SUBST` (set in setopt.zsh).
 
-# The haskell backend is faster but needs `gitstatus` built by hand (it's
-# not part of the automated install: building it needs a GHC/stack
-# toolchain). Only use it if that binary actually exists; otherwise fall
-# back to zsh-git-prompt's own default (pure zsh, no extra deps).
-[ -x "$__GIT_PROMPT_DIR/src/.bin/gitstatus" ] && GIT_PROMPT_EXECUTABLE="haskell"
+autoload -Uz vcs_info add-zsh-hook
+add-zsh-hook precmd vcs_info
 
-# A script to make using 256 colors in zsh less painful.
-# P.C. Shyamshankar <sykora@lucentbeing.com>
-# Source http://github.com/sykora/etc/blob/master/zsh/functions/spectrum/
+zstyle ':vcs_info:*' enable git
+zstyle ':vcs_info:git:*' check-for-changes true
+zstyle ':vcs_info:git:*' stagedstr   '%F{red}●%f'
+zstyle ':vcs_info:git:*' unstagedstr '%F{blue}✚%f'
+# (branch↑1↓2|●✚…)  — %m is filled by the hook below
+zstyle ':vcs_info:git:*' formats       '(%F{magenta}%b%f%m|%c%u)'
+zstyle ':vcs_info:git:*' actionformats '(%F{magenta}%b%f%m|%F{yellow}%a%f|%c%u)'
+zstyle ':vcs_info:git*+set-message:*' hooks git-extra
 
-typeset -Ag FX FG BG
+# Adds ahead/behind upstream counts, untracked marker and a "clean" check.
++vi-git-extra() {
+  local ahead behind
+  local -a counts
+  counts=($(git rev-list --left-right --count HEAD...@{upstream} 2>/dev/null))
+  ahead=${counts[1]:-0} behind=${counts[2]:-0}
+  local misc=''
+  (( ahead ))  && misc+="↑$ahead"
+  (( behind )) && misc+="↓$behind"
+  hook_com[misc]=$misc
 
-FX=(
-    reset     "%{[00m%}"
-    bold      "%{[01m%}" no-bold      "%{[22m%}"
-    italic    "%{[03m%}" no-italic    "%{[23m%}"
-    underline "%{[04m%}" no-underline "%{[24m%}"
-    blink     "%{[05m%}" no-blink     "%{[25m%}"
-    reverse   "%{[07m%}" no-reverse   "%{[27m%}"
-)
+  if [[ -n $(git ls-files --others --exclude-standard --directory --no-empty-directory 2>/dev/null | head -n1) ]]; then
+    hook_com[unstaged]+='%F{cyan}…%f'
+  fi
+  if [[ -z ${hook_com[staged]}${hook_com[unstaged]} ]]; then
+    hook_com[unstaged]='%B%F{green}✔%f%b'
+  fi
+}
 
-for color in {000..255}; do
-    FG[$color]="%{[38;5;${color}m%}"
-    BG[$color]="%{[48;5;${color}m%}"
-done
-
-# Show all 256 colors with color number
+# Show all 256 colors with their number.
 function spectrum_ls() {
+  local code
   for code in {000..255}; do
-    print -P -- "$FG[$code]$code: Test %{$reset_color%}"
+    print -P -- "%F{$code}$code: Test%f"
   done
 }
 
-# Show all 256 colors where the background is set to specific color
+# Same, as background colors.
 function spectrum_bls() {
+  local code
   for code in {000..255}; do
-    ((cc = code + 1))
-    print -P -- "$BG[$code]$code: Test %{$reset_color%}"
+    print -P -- "%K{$code}$code: Test%k"
   done
 }
 
 PROMPT='
-$(git_super_status)%f %{$reset_color%}%{$FG[220]%}%~ %{$reset_color%}%{$FG[124]%}
- %{$reset_color%}'
-RPROMPT='%{$FG[172]%}[%{$reset_color%}%(?,%{$FG[220]%}%?%{$reset_color%},%{$FG[124]%}%?%{$reset_color%})%{$FG[172]%}] %{$reset_color%}%{$FG[226]%}%n%{$reset_color%}'
-
-#[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+${vcs_info_msg_0_:+$vcs_info_msg_0_ }%F{220}%~%f
+ '
+RPROMPT='%F{172}[%(?.%F{220}.%F{124})%?%F{172}]%f %F{226}%n%f'

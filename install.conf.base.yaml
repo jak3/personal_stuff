@@ -39,13 +39,6 @@
     stdout: true
     stderr: true
   - command: |
-      [ -d ~/repos/zsh-git-prompt ] || \
-        git clone --depth 1 https://github.com/olivierverdier/zsh-git-prompt.git \
-          ~/repos/zsh-git-prompt
-    description: Installing zsh-git-prompt
-    stdout: true
-    stderr: true
-  - command: |
       [ -d ~/repos/zsh-completions ] || \
         git clone --depth 1 https://github.com/zsh-users/zsh-completions.git \
           ~/repos/zsh-completions

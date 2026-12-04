@@ -36,7 +36,6 @@ propria copia clonata in `~/personal_stuff`.
   `install.conf.desktop.yaml`)
 - clonano (se assenti) i plugin zsh esterni non vendorizzati in questa repo:
   [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting),
-  [zsh-git-prompt](https://github.com/olivierverdier/zsh-git-prompt),
   [zsh-completions](https://github.com/zsh-users/zsh-completions)
 - lanciano `vim +PlugInstall` e `nvim --headless +PlugInstall` (richiede
   rete; se fallisce, i symlink restano comunque a posto e puoi rilanciare
@@ -49,12 +48,9 @@ propria copia clonata in `~/personal_stuff`.
 - **Identità git**: `git config -f ~/.gitconfig.local user.name "..."` e
   `... user.email "..."` (non tracciata in questa repo, vedi `[include]`
   in `gitconfig`)
-- **Prompt git veloce (opzionale)**: `shell/zsh/prompt.zsh` usa il
-  backend Haskell di zsh-git-prompt solo se trova un binario `gitstatus`
-  già compilato in `~/repos/zsh-git-prompt/src/.bin/gitstatus`; senza,
-  usa in automatico il fallback in puro zsh (più lento ma zero
-  dipendenze). Per compilarlo serve un toolchain GHC/stack, quindi non è
-  parte dell'install automatico.
+- **Prompt git**: `shell/zsh/prompt.zsh` usa solo `vcs_info` (built-in di
+  zsh), nessun plugin da installare. Se avevi la vecchia copia di
+  zsh-git-prompt puoi cancellarla: `rm -rf ~/repos/zsh-git-prompt`.
 
 ## Struttura
 
