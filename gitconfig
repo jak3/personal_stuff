@@ -1,6 +1,3 @@
-[user]
-    pager =
-
 # Per-machine identity (name/email), not tracked in this repo.
 # Create it once per install with:
 #   git config -f ~/.gitconfig.local user.name "..."
@@ -19,7 +16,8 @@
     f = fetch --all
     m = merge --no-ff
     r = rebase
-    re = reset --hard @{upstream}
+    # Throw away local commits/changes and match upstream (long name on purpose)
+    reset-upstream = reset --hard @{upstream}
     short = rev-parse --short
     st = status -s -b
     up = merge --ff-only @{upstream}
@@ -36,9 +34,6 @@
     lll = log -p --stat --decorate --abbrev-commit --date=relative
     llll = "!sh -c 'git lll $@ \
         | gvim - -R -v -c \"set ft=git\" -c \"set fdm=syntax\"' -"
-
-    # http://tbaggery.com/2011/08/08/effortless-ctags-with-git.html
-    ctags = !.git/hooks/ctags
 
     # Open all modified files in EDITOR
     editm = "!$EDITOR $(git ls-files -m)"
@@ -64,11 +59,12 @@
         <(git ls-remote --heads ${1:-upstream}) \
         | awk '\\''{ if ($2 != $3) print $1 }'\\''' -"
 
-    ### Custom Git commands (found in ~/bin)
-    # Push only the current branch to the upstream branch
-    p = pushcurrent
+    # Push the current branch to origin (tracking is set up automatically)
+    p = push -u origin HEAD
 
-    # Show individual diffs for all incoming/outgoing changesets
+    # Show individual diffs for all incoming/outgoing changesets in $EDITOR
+    # (script lives in this repo: scripts/git/git-pagediffs.sh)
+    pagediffs = "!zsh ~/personal_stuff/scripts/git/git-pagediffs.sh"
     in = pagediffs ..@{u}
     out = pagediffs @{u}..
 
@@ -81,9 +77,35 @@
 [color]
     ui = auto
 
+[core]
+    excludesFile = ~/.config/git/ignore
+
+[init]
+    defaultBranch = master
+
+[pull]
+    rebase = true
+
+[rebase]
+    autoStash = true
+
+[push]
+    autoSetupRemote = true
+
+[fetch]
+    prune = true
+
+[branch]
+    sort = -committerdate
+
+[rerere]
+    enabled = true
+
 [diff]
   tool = vimdiff
   guitool = gvimdiff
+  algorithm = histogram
+  colorMoved = default
 
 [difftool]
 	prompt = false
@@ -91,7 +113,7 @@
 [merge]
   tool = vimdiff
   guitool = gvimdiff
-  conflictstyle = diff3
+  conflictstyle = zdiff3
 
 [mergetool]
   prompt = false

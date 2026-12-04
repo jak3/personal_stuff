@@ -22,6 +22,7 @@
     ~/.config/nvim/init.vim: nvim/nvimrc
 
     ~/.gitconfig: gitconfig
+    ~/.config/git/ignore: shell/git/ignore
     ~/.screenrc: screenrc
     ~/.inputrc: gdb/inputrc
     ~/.tmux.conf: shell/tmux/tmux.conf

@@ -1,0 +1,20 @@
+# Global gitignore (linked to ~/.config/git/ignore by install).
+# Only things that never belong in any repo: editor/OS/tool droppings.
+
+# Node
+npm-debug.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+*~
+*.swp
+
+# ctags
+tags
+
+# Claude Code per-user settings
+**/.claude/settings.local.json

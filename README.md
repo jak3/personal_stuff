@@ -50,7 +50,8 @@ propria copia clonata in `~/personal_stuff`.
   altro utente: `chsh -s $(command -v zsh) nomeutente`)
 - **Identità git**: `git config -f ~/.gitconfig.local user.name "..."` e
   `... user.email "..."` (non tracciata in questa repo, vedi `[include]`
-  in `gitconfig`)
+  in `gitconfig`). Lì vanno anche le altre impostazioni git solo di quella
+  macchina (credential helper, `safe.directory`, ...)
 - **Prompt git**: `shell/zsh/prompt.zsh` usa solo `vcs_info` (built-in di
   zsh), nessun plugin da installare. Se avevi la vecchia copia di
   zsh-git-prompt puoi cancellarla: `rm -rf ~/repos/zsh-git-prompt`.
