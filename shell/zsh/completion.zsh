@@ -3,13 +3,21 @@
 
 zmodload -i zsh/complist
 
-if [[ $EUID -ne 0 ]]; then
-  autoload -Uz compinit && compinit
-  # bash-style completions need compinit to have run first
-  autoload -Uz bashcompinit && bashcompinit
-  if command -v register-python-argcomplete >/dev/null && command -v pipx >/dev/null; then
-    eval "$(register-python-argcomplete pipx)"
-  fi
+autoload -Uz compinit
+if [[ $EUID -eq 0 ]]; then
+  # root: silently skip completion files/dirs that are not owned by root or
+  # are group/world-writable, instead of the "insecure files" prompt.
+  # (Skipping compinit altogether isn't enough: other scripts, e.g. gcloud's
+  # completion.zsh.inc, then run a plain compinit themselves.)
+  # Run `compaudit` to list what gets skipped.
+  compinit -i
+else
+  compinit
+fi
+# bash-style completions need compinit to have run first
+autoload -Uz bashcompinit && bashcompinit
+if [[ $EUID -ne 0 ]] && command -v register-python-argcomplete >/dev/null && command -v pipx >/dev/null; then
+  eval "$(register-python-argcomplete pipx)"
 fi
 
 # Enable completion caching, use rehash to clear
