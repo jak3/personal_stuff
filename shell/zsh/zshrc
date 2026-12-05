@@ -8,7 +8,11 @@ SAVEHIST=100000
 
 # SOURCES {{{
 
-STUFF="$HOME/personal_stuff"
+# Locate the repo from this file (following the ~/.zshrc symlink), not from
+# $HOME: root's ~/.zshrc points here too, and its $HOME is /root.
+STUFF=${${(%):-%x}:A:h:h:h}
+# External plugins live in the home of the repo's owner (see README).
+ZSH_PLUGINS_DIR="${STUFF:h}/.zsh/plugins/repos/zsh-users"
 
 source $STUFF/shell/glob/environment
 source $STUFF/shell/glob/functions
@@ -20,12 +24,16 @@ source $STUFF/shell/zsh/zsh_hooks.zsh
 source $STUFF/shell/zsh/prompt.zsh
 
 # External plugin, not managed by this repo: see README prerequisites.
-ZSH_SYNTAX_HIGHLIGHTING="$HOME/.zsh/plugins/repos/zsh-users/zsh-syntax-highlighting-master/zsh-syntax-highlighting.zsh"
+ZSH_SYNTAX_HIGHLIGHTING="$ZSH_PLUGINS_DIR/zsh-syntax-highlighting-master/zsh-syntax-highlighting.zsh"
 [ -f "$ZSH_SYNTAX_HIGHLIGHTING" ] && source "$ZSH_SYNTAX_HIGHLIGHTING"
 
 # Must be sourced after zsh-syntax-highlighting (see its README).
 # Key bindings for it live in bindkeys.zsh.
-ZSH_HISTORY_SUBSTRING_SEARCH="$HOME/.zsh/plugins/repos/zsh-users/zsh-history-substring-search/zsh-history-substring-search.zsh"
+# Fuzzy: query words match in order with anything between ("ssh prod" finds
+# "ssh -p 22 user@prod"); unique: skip repeated commands.
+HISTORY_SUBSTRING_SEARCH_FUZZY=1
+HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1
+ZSH_HISTORY_SUBSTRING_SEARCH="$ZSH_PLUGINS_DIR/zsh-history-substring-search/zsh-history-substring-search.zsh"
 [ -f "$ZSH_HISTORY_SUBSTRING_SEARCH" ] && source "$ZSH_HISTORY_SUBSTRING_SEARCH"
 source $STUFF/shell/zsh/bindkeys.zsh
 

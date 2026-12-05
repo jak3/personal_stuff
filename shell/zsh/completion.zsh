@@ -1,5 +1,5 @@
 # add in zsh-completions (external plugin, not managed by this repo)
-[ -d "$HOME/repos/zsh-completions/src" ] && fpath=($HOME/repos/zsh-completions/src $fpath)
+[ -d "${STUFF:h}/repos/zsh-completions/src" ] && fpath=(${STUFF:h}/repos/zsh-completions/src $fpath)
 
 zmodload -i zsh/complist
 

@@ -1,6 +1,6 @@
 #!/bin/bash
 export XDG_CONFIG_HOME="$HOME/.config"
-export STUFF="$HOME/personal_stuff"
+export STUFF="${STUFF:-$HOME/personal_stuff}"
 
 #export GOPATH="$HOME/repos/gocode"
 
@@ -52,7 +52,7 @@ export EDITOR='vim'
 [ "$(id -u)" -eq 0 ] && export PATH="$STUFF/scripts/slackware:${PATH}"
 
 # Export LS_COLORS (GNU coreutils only)
-command -v dircolors >/dev/null && [ -r "$HOME/.dircolors" ] && \
-  eval "$(dircolors -b "$HOME/.dircolors")"
+command -v dircolors >/dev/null && [ -r "$STUFF/shell/glob/dircolors" ] && \
+  eval "$(dircolors -b "$STUFF/shell/glob/dircolors")"
 
 stty -ixon
