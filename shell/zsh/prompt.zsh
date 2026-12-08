@@ -6,31 +6,43 @@ autoload -Uz vcs_info add-zsh-hook
 add-zsh-hook precmd vcs_info
 
 zstyle ':vcs_info:*' enable git
-zstyle ':vcs_info:git:*' check-for-changes true
-zstyle ':vcs_info:git:*' stagedstr   '%F{red}●%f'
-zstyle ':vcs_info:git:*' unstagedstr '%F{blue}✚%f'
-# (branch↑1↓2|●✚…)  — %m is filled by the hook below
-zstyle ':vcs_info:git:*' formats       '(%F{magenta}%b%f%m|%c%u)'
-zstyle ':vcs_info:git:*' actionformats '(%F{magenta}%b%f%m|%F{yellow}%a%f|%c%u)'
+# Working-tree state is computed by the hook below (one `git status`),
+# not by vcs_info's check-for-changes, which can't count.
+zstyle ':vcs_info:git:*' check-for-changes false
+# (branch↑1↓2|✖1●2✚3…4)  — %m: ahead/behind, %u: file counters (hook)
+zstyle ':vcs_info:git:*' formats       '(%F{magenta}%b%f%m|%u)'
+zstyle ':vcs_info:git:*' actionformats '(%F{magenta}%b%f%m|%F{yellow}%a%f|%u)'
 zstyle ':vcs_info:git*+set-message:*' hooks git-extra
 
-# Adds ahead/behind upstream counts, untracked marker and a "clean" check.
+# ↑ahead ↓behind upstream, ✖ conflicts, ● staged, ✚ changed, … untracked,
+# ✔ when clean. A file staged and then modified again counts as ● and ✚.
 +vi-git-extra() {
-  local ahead behind
-  local -a counts
-  counts=($(git rev-list --left-right --count HEAD...@{upstream} 2>/dev/null))
-  ahead=${counts[1]:-0} behind=${counts[2]:-0}
-  local misc=''
-  (( ahead ))  && misc+="↑$ahead"
-  (( behind )) && misc+="↓$behind"
-  hook_com[misc]=$misc
+  local line xy
+  local -i ahead=0 behind=0 conflicts=0 staged=0 changed=0 untracked=0
+  for line in ${(f)"$(git status --porcelain=v2 --branch 2>/dev/null)"}; do
+    case $line in
+      '# branch.ab '*)
+        local -a ab=(${=line#\# branch.ab })
+        ahead=${ab[1]#+} behind=${ab[2]#-} ;;
+      [12]' '*)
+        xy=${line[3,4]}
+        [[ ${xy[1]} != . ]] && (( staged++ ))
+        [[ ${xy[2]} != . ]] && (( changed++ )) ;;
+      'u '*) (( conflicts++ )) ;;
+      '? '*) (( untracked++ )) ;;
+    esac
+  done
 
-  if [[ -n $(git ls-files --others --exclude-standard --directory --no-empty-directory 2>/dev/null | head -n1) ]]; then
-    hook_com[unstaged]+='%F{cyan}…%f'
-  fi
-  if [[ -z ${hook_com[staged]}${hook_com[unstaged]} ]]; then
-    hook_com[unstaged]='%B%F{green}✔%f%b'
-  fi
+  local misc='' state=''
+  (( ahead ))     && misc+="↑$ahead"
+  (( behind ))    && misc+="↓$behind"
+  (( conflicts )) && state+="%B%F{red}✖$conflicts%f%b"
+  (( staged ))    && state+="%F{red}●$staged%f"
+  (( changed ))   && state+="%F{blue}✚$changed%f"
+  (( untracked )) && state+="%F{cyan}…$untracked%f"
+  [[ -z $state ]] && state='%B%F{green}✔%f%b'
+  hook_com[misc]=$misc
+  hook_com[unstaged]=$state
 }
 
 # Show all 256 colors with their number.
