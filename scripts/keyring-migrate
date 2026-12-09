@@ -18,6 +18,7 @@ Usage:
 """
 import argparse
 import os
+import re
 import shutil
 import sys
 
@@ -28,9 +29,22 @@ from gi.repository import Gio, GLib, Secret  # noqa: E402
 INTERNAL = "org.gnome.keyring.InternalUnsupportedGuiltRiddenInterface"
 
 
+def path_name(collection):
+    """D-Bus path tail with gnome-keyring's _XX escapes decoded
+    (".../Default_5fkeyring" -> "Default_keyring", the file name too)."""
+    tail = collection.get_object_path().rsplit("/", 1)[-1]
+    return re.sub(r"_([0-9a-f]{2})", lambda m: chr(int(m.group(1), 16)), tail)
+
+
+def norm(name):
+    return re.sub(r"[\s_]+", "", name).lower()
+
+
 def find_collection(service, name):
+    """Match by label or path name, ignoring case, spaces and underscores:
+    "Default_keyring" finds the collection labelled "Default keyring"."""
     for c in service.get_collections():
-        if c.get_label() == name or c.get_object_path().rsplit("/", 1)[-1] == name:
+        if norm(name) in (norm(c.get_label()), norm(path_name(c))):
             return c
     return None
 
@@ -103,7 +117,7 @@ def main():
     print(f"\nCopiati {copied}, saltati {skipped}. '{args.dst}' è ora il portachiavi predefinito.")
     if args.archive_source:
         kdir = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "keyrings")
-        name = src.get_object_path().rsplit("/", 1)[-1].replace("_5f", "_")
+        name = path_name(src)
         path = os.path.join(kdir, name + ".keyring")
         backup = os.path.expanduser(f"~/{name}.keyring.bak")
         if os.path.exists(path) and not os.path.exists(backup):
