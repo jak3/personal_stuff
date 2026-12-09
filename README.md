@@ -44,6 +44,13 @@ propria copia clonata in `~/personal_stuff`.
   rete; se fallisce, i symlink restano comunque a posto e puoi rilanciare
   `:PlugInstall` a mano dentro vim/nvim)
 
+Alla fine entrambi lanciano `scripts/check-deps` (`--server` per
+`./install-server`): elenca cosa manca tra strumenti e plugin che le config
+usano se presenti (fzf, pipx/argcomplete, font, tridactyl native, ...), con il
+comando per installarlo. Molte config senza quel pezzo funzionano lo stesso,
+solo senza la funzione relativa: lancialo di nuovo dopo aggiornamenti di
+sistema (es. un nuovo Python).
+
 ### Cosa NON fa (passi manuali, una tantum per utente)
 
 - **Shell di default**: `chsh -s "$(command -v zsh)"` (da root, per un

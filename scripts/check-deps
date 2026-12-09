@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Report which tools/plugins the configs in this repo can use are missing.
+# Most configs degrade silently when an optional piece is absent; this makes
+# it visible. Read-only: it never installs anything. Always exits 0.
+#
+#   scripts/check-deps            # desktop + server checks (run by ./install)
+#   scripts/check-deps --server   # shell/editor/git/tmux only (./install-server)
+
+server_only=false
+[ "${1:-}" = "--server" ] && server_only=true
+
+# Same lookup places the shell config uses, even before a new shell is opened.
+PATH="$HOME/repos/fzf/bin:$HOME/.local/bin:$PATH"
+
+if [ -t 1 ]; then ok=$'\e[32m✔\e[0m' ko=$'\e[31m✘\e[0m' opt=$'\e[33m○\e[0m'
+else ok='OK ' ko='NO ' opt='-- '; fi
+missing=0
+
+# check <required|optional> <description> <test command> <how to fix>
+check() {
+  local level=$1 what=$2 test=$3 fix=$4
+  if eval "$test" >/dev/null 2>&1; then
+    printf '  %s %s\n' "$ok" "$what"
+  else
+    missing=$((missing + 1))
+    if [ "$level" = required ]; then printf '  %s %s\n' "$ko" "$what"
+    else printf '  %s %s\n' "$opt" "$what"; fi
+    printf '      → %s\n' "$fix"
+  fi
+}
+has() { command -v "$1"; }
+
+fzf_recent() {   # fzf --zsh needs >= 0.48
+  local v; v=$(fzf --version 2>/dev/null | awk '{print $1}') || return 1
+  [ "$(printf '%s\n0.48\n' "$v" | sort -V | head -1)" = 0.48 ]
+}
+
+echo "Base (shell, editor, git, tmux):"
+check required "git, zsh, vim, python3" 'has git && has zsh && has vim && has python3' \
+  "installa i pacchetti di sistema"
+check optional "zsh-syntax-highlighting" '[ -f ~/.zsh/plugins/repos/zsh-users/zsh-syntax-highlighting-master/zsh-syntax-highlighting.zsh ]' \
+  "rilancia l'install (lo clona)"
+check optional "zsh-history-substring-search (ESC+k / frecce)" '[ -f ~/.zsh/plugins/repos/zsh-users/zsh-history-substring-search/zsh-history-substring-search.zsh ]' \
+  "rilancia l'install (lo clona)"
+check optional "zsh-completions" '[ -d ~/repos/zsh-completions/src ]' \
+  "rilancia l'install (lo clona)"
+check optional "fzf >= 0.48 (Ctrl-R, Ctrl-T, / in vi-mode, :Fzf* in vim)" fzf_recent \
+  "git clone --depth 1 https://github.com/junegunn/fzf ~/repos/fzf && ~/repos/fzf/install --bin"
+check optional "ripgrep (rg: :grep, ,ag, :Rg in vim)" 'has rg' "installa il pacchetto ripgrep"
+check optional "ctags (tagbar, gutentags in vim)" 'has ctags' "installa universal-ctags"
+check optional "node (coc.nvim in vim)" 'has node' "installa nodejs"
+check optional "pipx + argcomplete (completamento di pipx)" 'register-python-argcomplete pipx' \
+  "python3 -m pip install --user pipx   (dopo un aggiornamento di Python: ripeti + pipx reinstall-all)"
+check optional "tmux + tpm" 'has tmux && [ -x ~/.tmux/plugins/tpm/tpm ]' \
+  "installa tmux; tpm lo clona l'install; poi in tmux: prefix + I"
+
+if ! $server_only; then
+  echo "Desktop:"
+  check optional "kitty" 'has kitty' "installa kitty"
+  check optional "font Hack Nerd Font Mono" 'fc-list : family | grep -q "Hack Nerd Font Mono"' \
+    "installa Hack Nerd Font (nerdfonts.com) e fc-cache -f"
+  check optional "font Noto Color Emoji" 'fc-list : family | grep -q "Noto Color Emoji"' \
+    "installa noto-emoji"
+  check optional "xsel (copia negli appunti: tmux, fzf Ctrl-Y)" 'has xsel' "installa xsel"
+  check optional "tridactyl native messenger (:source, editor esterno, mpv)" \
+    '[ -f ~/.mozilla/native-messaging-hosts/tridactyl.json ]' "in Firefox con tridactyl: :nativeinstall"
+  check optional "mpv (tridactyl ;v)" 'has mpv' "installa mpv"
+  check optional "yt-dlp (mpv con YouTube)" 'has yt-dlp' "python3 -m pip install --user yt-dlp  oppure pacchetto di sistema"
+  check optional "awesome, redshift, unclutter, xscreensaver (X/xinitrc)" \
+    'has awesome && has redshift && has unclutter && has xscreensaver' "installa i pacchetti mancanti"
+fi
+
+echo
+if [ "$missing" -eq 0 ]; then
+  echo "Tutto presente."
+else
+  echo "$missing elementi mancanti (✘ necessario, ○ facoltativo: la config funziona, ma senza quella funzione)."
+  hint="scripts/check-deps"; $server_only && hint="$hint --server"
+  echo "Ricontrolla quando vuoi con: $hint"
+fi
+exit 0

@@ -9,3 +9,6 @@ git submodule update --init --recursive
 
 "${BASEDIR}/dotbot/bin/dotbot" -d "${BASEDIR}" \
   -c install.conf.base.yaml -c install.conf.desktop.yaml "${@}"
+
+echo
+"${BASEDIR}/scripts/check-deps"
