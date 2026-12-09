@@ -65,7 +65,21 @@ local function run_once(cmd_arr)
     end
 end
 
-run_once({ "/usr/bin/pipewire", "/usr/bin/pipewire-pulse", "/usr/bin/wireplumber", "/opt/kitty/bin/kitty /bin/zsh -c tmux", "firefox", "copyq", "megasync" })
+-- PipeWire: check its socket, not the process. After a logout elogind wipes
+-- $XDG_RUNTIME_DIR (sockets included) but old pipewire processes may survive,
+-- so a pgrep-based check would leave the new session without audio.
+awful.spawn.with_shell([[
+  if [ ! -S "$XDG_RUNTIME_DIR/pipewire-0" ]; then
+    pkill -u "$USER" -x 'pipewire|pipewire-pulse|wireplumber'
+    sleep 0.5
+    /usr/bin/pipewire &
+    i=0; while [ ! -S "$XDG_RUNTIME_DIR/pipewire-0" ] && [ $i -lt 50 ]; do sleep 0.2; i=$((i+1)); done
+    /usr/bin/wireplumber &
+    /usr/bin/pipewire-pulse &
+  fi
+]])
+
+run_once({ "/opt/kitty/bin/kitty /bin/zsh -c tmux", "firefox", "copyq", "megasync" })
 
 -- }}}
 
