@@ -16,8 +16,13 @@ else
 fi
 # bash-style completions need compinit to have run first
 autoload -Uz bashcompinit && bashcompinit
-if [[ $EUID -ne 0 ]] && command -v register-python-argcomplete >/dev/null && command -v pipx >/dev/null; then
-  eval "$(register-python-argcomplete pipx)"
+# pipx completion via argcomplete (`pip install --user pipx`). Quiet and
+# skipped if argcomplete is broken, e.g. right after a Python upgrade.
+if [[ $EUID -ne 0 ]] && (( $+commands[register-python-argcomplete] && $+commands[pipx] )); then
+  () {
+    local comp
+    comp=$(register-python-argcomplete pipx 2>/dev/null) && eval "$comp"
+  }
 fi
 
 # Enable completion caching, use rehash to clear
