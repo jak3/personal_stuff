@@ -61,7 +61,29 @@ def change_password(service, collection):
     reply = conn.call_sync("org.freedesktop.secrets", "/org/freedesktop/secrets", INTERNAL,
                            "ChangeWithPrompt", GLib.Variant("(o)", (collection.get_object_path(),)),
                            GLib.VariantType("(o)"), Gio.DBusCallFlags.NONE, -1, None)
-    service.prompt_at_dbus_path_sync(reply.unpack()[0], None, GLib.VariantType("v"))
+    return run_prompt(conn, reply.unpack()[0])
+
+
+def run_prompt(conn, prompt_path):
+    """Show a Secret Service prompt and wait for it (org.freedesktop.Secret.Prompt).
+    libsecret's prompt helpers are not exposed to Python, so do it by hand.
+    Returns True if completed, False if the user dismissed it."""
+    loop = GLib.MainLoop()
+    outcome = {}
+
+    def on_completed(_conn, _sender, _path, _iface, _signal, params):
+        outcome["dismissed"] = params.unpack()[0]
+        loop.quit()
+
+    sub = conn.signal_subscribe("org.freedesktop.secrets", "org.freedesktop.Secret.Prompt", "Completed",
+                                prompt_path, None, Gio.DBusSignalFlags.NONE, on_completed)
+    try:
+        conn.call_sync("org.freedesktop.secrets", prompt_path, "org.freedesktop.Secret.Prompt", "Prompt",
+                       GLib.Variant("(s)", ("",)), None, Gio.DBusCallFlags.NONE, -1, None)
+        loop.run()
+    finally:
+        conn.signal_unsubscribe(sub)
+    return not outcome.get("dismissed", True)
 
 
 def main():
@@ -80,8 +102,10 @@ def main():
         sys.exit(f"Portachiavi '{args.dst}' non trovato.")
 
     if args.change_login_password:
-        change_password(service, dst)
-        print(f"Password di '{args.dst}' aggiornata (se confermata nella finestra).")
+        if change_password(service, dst):
+            print(f"Password di '{dst.get_label()}' aggiornata.")
+        else:
+            sys.exit("Annullato: password non cambiata.")
         return
 
     src = find_collection(service, args.src)
