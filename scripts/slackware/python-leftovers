@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# After a Python upgrade on Slackware: report what still targets an old
+# Python. Read-only, never deletes anything.
+#
+#  1. installed packages with files in /usr/lib*/pythonX.Y (X.Y != current):
+#     rebuild/upgrade them (SBo, alien, ponce) or removepkg if obsolete
+#  2. entries in old /usr/lib*/pythonX.Y/site-packages owned by no package:
+#     leftovers of `sudo pip install`, safe to delete once nothing needs them
+#  3. Python scripts in /usr/bin and /usr/local/bin owned by no package
+#     (pip-installed): BROKEN if their main module no longer imports
+#  4. empty old python dirs that can go
+#
+# Usage: scripts/slackware/python-leftovers
+
+set -u
+PKGDB=/var/lib/pkgtools/packages
+cur=$(python3 -c 'import sys; print(f"{sys.version_info[0]}.{sys.version_info[1]}")')
+echo "Python attuale: $cur"
+echo
+
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+cat "$PKGDB"/* 2>/dev/null | grep -E '^usr/' | sed 's#/$##' | sort -u > "$tmp/owned"
+
+echo "1) Pacchetti con file per un Python vecchio (da ricompilare/aggiornare o rimuovere):"
+found=false
+for f in "$PKGDB"/*; do
+  dirs=$(grep -oE '^usr/lib(64)?/python3\.[0-9]+/' "$f" | grep -v "python$cur/" | sort -u | tr '\n' ' ')
+  [ -n "$dirs" ] && { printf '   %-50s %s\n' "$(basename "$f")" "$dirs"; found=true; }
+done
+$found || echo "   nessuno"
+echo
+
+echo "2) In cartelle Python vecchie, non appartenenti a pacchetti (residui di pip):"
+found=false
+for d in /usr/lib/python3.* /usr/lib64/python3.*; do
+  [ -d "$d" ] || continue
+  [ "${d##*python}" = "$cur" ] && continue
+  for p in "$d"/site-packages/*; do
+    [ -e "$p" ] || continue
+    rel=${p#/}
+    grep -qx "$rel" "$tmp/owned" || grep -q "^$rel/" "$tmp/owned" || { echo "   $p"; found=true; }
+  done
+done
+$found || echo "   nessuno"
+echo
+
+echo "3) Script Python in /usr/bin, /usr/local/bin non di pacchetti (installati con pip):"
+found=false
+for f in /usr/bin/* /usr/local/bin/*; do
+  [ -f "$f" ] && [ ! -L "$f" ] || continue
+  head -c 64 "$f" 2>/dev/null | grep -qa '^#!.*python' || continue
+  grep -qx "${f#/}" "$tmp/owned" && continue
+  mod=$(sed -n 's/^from \([A-Za-z0-9_]*\).* import.*/\1/p; s/^import \([A-Za-z0-9_]*\).*/\1/p' "$f" \
+        | grep -vxE 're|sys|os' | head -1)
+  if [ -n "$mod" ] && ! python3 -c "import $mod" 2>/dev/null; then
+    echo "   ROTTO  $f   (modulo $mod)"
+  else
+    echo "   ok     $f"
+  fi
+  found=true
+done
+$found || echo "   nessuno"
+echo
+
+echo "4) Cartelle Python vecchie vuote (rimovibili):"
+found=false
+for d in /usr/lib/python3.* /usr/lib64/python3.*; do
+  [ -d "$d" ] || continue
+  [ "${d##*python}" = "$cur" ] && continue
+  [ -z "$(find "$d" -type f -print -quit)" ] && { echo "   $d"; found=true; }
+done
+$found || echo "   nessuna"
