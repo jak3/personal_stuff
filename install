@@ -7,8 +7,10 @@ BASEDIR=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
 cd "${BASEDIR}"
 git submodule update --init --recursive
 
+# One -c with both files: dotbot's -c takes several files (nargs="+"), and a
+# second -c would *replace* the first, silently skipping the base config.
 "${BASEDIR}/dotbot/bin/dotbot" -d "${BASEDIR}" \
-  -c install.conf.base.yaml -c install.conf.desktop.yaml "${@}"
+  -c install.conf.base.yaml install.conf.desktop.yaml "${@}"
 
 echo
 "${BASEDIR}/scripts/check-deps"
