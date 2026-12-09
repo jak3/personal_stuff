@@ -1,19 +1,21 @@
 #!/bin/zsh
 # LICENSE: PUBLIC DOMAIN
-# switch between my layouts
+# Switch between my layouts:
+#   it(us)  US layout + Italian accents on AltGr (à è ì ò ù é È €) — default
+#   it      full Italian layout
+# With an argument, pass it straight to setxkbmap (e.g. `keyboard_swap_enit.sh us`).
 
-# If an explicit layout is provided as an argument, use it. Otherwise, select the next layout from
-# the set [us, it].
 if [[ -n "$1" ]]; then
-    setxkbmap $1
+    setxkbmap "$@"
+    exit
+fi
+
+query=$(setxkbmap -query)
+layout=$(awk '/^layout/ {print $2}' <<<"$query")
+variant=$(awk '/^variant/ {print $2}' <<<"$query")
+
+if [[ $layout == it && $variant == us ]]; then
+    setxkbmap -model pc104 -layout it -variant ''
 else
-    layout=$(setxkbmap -query | grep layout | awk '{print $2}')
-    case $layout in
-        us)
-                setxkbmap -model pc104 -layout it
-            ;;
-        *)
-                setxkbmap us
-            ;;
-    esac
+    setxkbmap -model pc104 -layout it -variant us
 fi

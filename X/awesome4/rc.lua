@@ -224,7 +224,7 @@ clientbuttons = gears.table.join(
 -- Key bindings {{{
 
 -- Keyboard layout indicator
-local klayout = { "us", "il" } -- useful for hebrew support
+local klayout = { "-layout it -variant us", "-layout il -variant ''" } -- it(us) / hebrew
 local klidx = 1
 
 globalkeys = gears.table.join(

@@ -11,7 +11,8 @@ sysmodmap=/etc/X11/xinit/.Xmodmap
 [ -f $userresources ] && xrdb -merge $userresources
 [ -f $usermodmap ] && xmodmap $usermodmap
 
-setxkbmap -option ctrl:nocaps
+# US layout + Italian accents on AltGr (à è ì ò ù é È €), Caps Lock as Ctrl
+setxkbmap -layout it -variant us -option ctrl:nocaps
 unclutter --timeout 3 -b
 syndaemon -dtR
 
