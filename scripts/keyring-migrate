@@ -1,0 +1,120 @@
+#!/usr/bin/python3 -I
+"""Move all secrets from one gnome-keyring collection into the "login" one
+and make "login" the default, so that PAM (which unlocks only "login", with
+the user's password) unlocks everything at console login.
+
+With --archive-source the source keyring file is then moved out of
+~/.local/share/keyrings (backup kept in your home): otherwise apps that find
+their item in both keyrings may still ask to unlock the old one.
+
+Items keep label, attributes and secret, so apps (Chrome/Brave "Safe Storage"
+keys, etc.) find them again: nothing has to be re-entered. Without
+--archive-source the source is left untouched. Password prompts come from
+gnome-keyring itself.
+
+Usage:
+  scripts/keyring-migrate [--from Default_keyring] [--dry-run] [--archive-source]
+  scripts/keyring-migrate --change-login-password   # make it = your login password
+"""
+import argparse
+import os
+import shutil
+import sys
+
+import gi
+gi.require_version("Secret", "1")
+from gi.repository import Gio, GLib, Secret  # noqa: E402
+
+INTERNAL = "org.gnome.keyring.InternalUnsupportedGuiltRiddenInterface"
+
+
+def find_collection(service, name):
+    for c in service.get_collections():
+        if c.get_label() == name or c.get_object_path().rsplit("/", 1)[-1] == name:
+            return c
+    return None
+
+
+def unlock(service, collection):
+    if collection.get_locked():
+        n, _ = service.unlock_sync([collection], None)
+        if n == 0 or collection.get_locked():
+            sys.exit(f"'{collection.get_label()}' non sbloccato: annullato.")
+
+
+def change_password(service, collection):
+    conn = service.get_connection()
+    reply = conn.call_sync("org.freedesktop.secrets", "/org/freedesktop/secrets", INTERNAL,
+                           "ChangeWithPrompt", GLib.Variant("(o)", (collection.get_object_path(),)),
+                           GLib.VariantType("(o)"), Gio.DBusCallFlags.NONE, -1, None)
+    service.prompt_at_dbus_path_sync(reply.unpack()[0], None, GLib.VariantType("v"))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--from", dest="src", default="Default_keyring")
+    ap.add_argument("--to", dest="dst", default="login")
+    ap.add_argument("--dry-run", action="store_true", help="mostra cosa verrebbe copiato")
+    ap.add_argument("--archive-source", action="store_true",
+                    help="dopo la copia sposta il file del portachiavi sorgente in ~/<nome>.keyring.bak")
+    ap.add_argument("--change-login-password", action="store_true")
+    args = ap.parse_args()
+
+    service = Secret.Service.get_sync(Secret.ServiceFlags.OPEN_SESSION | Secret.ServiceFlags.LOAD_COLLECTIONS)
+    dst = find_collection(service, args.dst)
+    if dst is None:
+        sys.exit(f"Portachiavi '{args.dst}' non trovato.")
+
+    if args.change_login_password:
+        change_password(service, dst)
+        print(f"Password di '{args.dst}' aggiornata (se confermata nella finestra).")
+        return
+
+    src = find_collection(service, args.src)
+    if src is None:
+        sys.exit(f"Portachiavi '{args.src}' non trovato (già migrato?).")
+    unlock(service, src)
+    unlock(service, dst)
+    src.load_items_sync(None)
+    dst.load_items_sync(None)
+
+    existing = {tuple(sorted(i.get_attributes().items())) for i in dst.get_items()}
+    copied = skipped = 0
+    for item in src.get_items():
+        attrs = item.get_attributes()
+        label = item.get_label()
+        key = tuple(sorted(attrs.items()))
+        if key in existing:
+            print(f"  già presente, saltato: {label}")
+            skipped += 1
+            continue
+        print(f"  {'copierei' if args.dry_run else 'copio'}: {label}  {dict(attrs)}")
+        if args.dry_run:
+            continue
+        item.load_secret_sync(None)
+        value = item.get_secret()
+        Secret.Item.create_sync(dst, None, attrs, label, value, Secret.ItemCreateFlags.NONE, None)
+        copied += 1
+
+    if args.dry_run:
+        print("Prova: nessuna modifica.")
+        return
+    service.set_alias_sync("default", dst, None)
+    print(f"\nCopiati {copied}, saltati {skipped}. '{args.dst}' è ora il portachiavi predefinito.")
+    if args.archive_source:
+        kdir = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "keyrings")
+        name = src.get_object_path().rsplit("/", 1)[-1].replace("_5f", "_")
+        path = os.path.join(kdir, name + ".keyring")
+        backup = os.path.expanduser(f"~/{name}.keyring.bak")
+        if os.path.exists(path) and not os.path.exists(backup):
+            shutil.move(path, backup)
+            print(f"'{args.src}' tolto dai portachiavi; backup in {backup}")
+            print(f"  (per ripristinarlo: mv {backup} {path})")
+        else:
+            print(f"File {path} non trovato o backup già esistente: '{args.src}' lasciato com'è.")
+    else:
+        print(f"'{args.src}' non è stato cancellato: rilancia con --archive-source quando hai verificato.")
+
+
+if __name__ == "__main__":
+    main()

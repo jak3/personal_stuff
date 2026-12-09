@@ -21,4 +21,9 @@ syndaemon -dtR
 #xset s off
 #xset s noblank
 
-exec dbus-launch --exit-with-session awesome
+# Start the session D-Bus, then hook the gnome-keyring-daemon that PAM started
+# (and unlocked with the login password) at console login into it, instead of
+# letting D-Bus auto-start a second, locked daemon on the first app request.
+exec dbus-launch --exit-with-session sh -c '
+  eval "$(gnome-keyring-daemon --start --components=secrets,pkcs11 2>/dev/null)"
+  exec awesome'
